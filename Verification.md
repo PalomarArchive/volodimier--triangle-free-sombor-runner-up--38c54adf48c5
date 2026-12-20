@@ -2,6 +2,8 @@
 
 Local run on 20 December 2026 with Lean 4.37.0 and Mathlib v4.37.0. The conclusions concern the source files in [SHA256SUMS](SHA256SUMS). Palomar hosted verification and human peer review are separate from these local checks.
 
+The [paper](paper/main.pdf) and [literature record](Literature.md) accompany proof revision [`b066ea4d`](https://github.com/volodimier/triangle-free-sombor-runner-up/tree/b066ea4d0ab4b14fd3a32995aaa9a07372100d59). The paper update leaves the Lean files, verification scripts, dependency pins and Comparator configuration unchanged. We reran `python3 verify.py` on those sources. The build, axiom audit, alignment check, experiments and kernel replay passed. The separate Comparator report below comes from the proof revision. Section 10 of the paper maps the seven declarations to the theorem.
+
 ## Formal results
 
 | Check | Outcome |

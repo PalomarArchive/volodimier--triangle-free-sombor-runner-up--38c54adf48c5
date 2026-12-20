@@ -1,5 +1,9 @@
 # Second place for connected Sombor sums on triangle-free graphs
 
+[Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Literature and priority](Literature.md) · [Citation](CITATION.cff)
+
+[Volodymyr Osmuk](https://orcid.org/0009-0000-4026-2249) directed the project. OpenAI ChatGPT and Codex generated the mathematics, formal proofs, checks and paper.
+
 The balanced complete bipartite graph wins for every group size. The graph in second place can change. On five vertices, a star is second for pairs and triples, a pentagon for groups of four, and the balanced graph with one edge erased for groups of five.
 
 [Lean statements and proofs](Solution.lean) · [Independent specification](Challenge.lean) · [Verification record](Verification.md) · [Machine-readable metadata](formalization.yaml)
@@ -78,10 +82,23 @@ lake comparator --config comparator.json --paranoid
 
 The seven expected specification warnings belong to [Challenge.lean](Challenge.lean) alone. The solution imports no part of it. See [Verification.md](Verification.md) for the local sandbox limitation and the recorded results.
 
+### Build the paper
+
+The [paper](paper/main.pdf) follows the proof at [`b066ea4d`](https://github.com/volodimier/triangle-free-sombor-runner-up/tree/b066ea4d0ab4b14fd3a32995aaa9a07372100d59). Sections 3–5 reduce the graph problem, Sections 6–8 prove the estimates for large orders, and Sections 9–10 cover the finite computation and the mapping to Lean. The illustration uses TikZ. With a TeX Live installation including Latin Modern, AMS, TikZ, booktabs, fancyhdr, microtype and hyperref, run
+
+```sh
+cd paper
+pdflatex -no-shell-escape -halt-on-error main.tex
+pdflatex -no-shell-escape -halt-on-error main.tex
+```
+
+The [checksums](SHA256SUMS) cover the distributed files. Locally rebuilt PDFs can differ in metadata.
+
 ## Credits and related work
 
-[Volodymyr Osmuk](https://orcid.org/0009-0000-4026-2249) directed the project. OpenAI ChatGPT and Codex generated the mathematical argument, Lean proofs, checks and exposition, including the adversarial review. No human peer review or priority claim is implied.
+The [search record](Literature.md) documents earlier results for pairs, triples and the full set. We found no previous all-size classification with this cutoff. Priority remains unconfirmed. The adversarial checks were AI-generated and no human peer review is claimed.
 
 - The [Connected modules](Connected/) come from [Connected Sombor Turán](https://github.com/volodimier/connected-sombor-turan/tree/3c13c15bcb92b94d63bbbdac1577a802289aae2d/Connected), [Palomar version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-20-000112&version=1), under the [MIT license](LICENSE).
 - The earlier [triplet runner-up project](https://github.com/volodimier/triplet-sombor-runner-up/tree/0689d3a7146ff948722d3d85725de0af35b86053) treats groups of three with general forbidden clique sizes.
 - Wang, Gao, Zhao and Liu, [Sharp upper bound on the Sombor index of bipartite graphs with a given diameter](https://doi.org/10.1007/s12190-023-01955-8), *Journal of Applied Mathematics and Computing* 70 (2024), 27–46. Their abstract reports second place for the ordinary index on bipartite graphs, which overlaps with the pair case.
+- Li and Zhang, [Sharp upper bounds for Zagreb indices of bipartite graphs with a given diameter](https://doi.org/10.1016/j.aml.2010.08.032), *Applied Mathematics Letters* 24 (2011), 131–137. Theorem 3.3 gives the same bipartite runners-up at $k=n$, where a connected graph scores the square root of its first Zagreb index.

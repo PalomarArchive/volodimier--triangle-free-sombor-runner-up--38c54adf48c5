@@ -1,0 +1,443 @@
+% Compile twice using pdflatex without shell escape.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23mm,bottom=24mm,headheight=15pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,fancyhdr,microtype,tikz,hyperref}
+\definecolor{ink}{HTML}{1C3043}
+\definecolor{teal}{HTML}{006D69}
+\definecolor{rust}{HTML}{AF411B}
+\definecolor{muted}{HTML}{405F74}
+\definecolor{linecol}{HTML}{AEC9CA}
+\definecolor{pale}{HTML}{EAF6F4}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,pdftitle={Second place for connected Sombor sums on triangle-free graphs},pdfauthor={Volodymyr Osmuk (project direction)}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\captext}[1]{{\sffamily\bfseries\fontsize{9}{11}\selectfont #1}}
+\fancyhead[L]{\color{teal}\captext{EXTREMAL GRAPH THEORY\enspace / \enspace RESEARCH NOTE}}
+\fancyhead[R]{\color{muted}\captext{CONNECTED SOMBOR SUMS}}
+\fancyfoot[L]{\color{muted}\sffamily\footnotesize 20 December 2026\enspace / \enspace Volodymyr Osmuk\enspace / \enspace Lean 4.37.0}
+\fancyfoot[R]{\color{teal}\captext{\thepage}}
+\renewcommand{\headrule}{\color{linecol}\hrule width\headwidth height0.55pt}
+\renewcommand{\footrule}{\color{linecol}\hrule width\headwidth height0.55pt\vskip5pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\layout}{\fontsize{11.55}{15.45}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}}
+\newcommand{\head}[2]{\newpage\layout\pdfbookmark[1]{#2}{pg#1}%
+{\sffamily\bfseries\fontsize{19}{23}\selectfont\color{teal}#1\hspace{9pt}\color{ink}#2\par}\vspace{3pt}}
+\newcommand{\sh}[1]{\par\vspace{2pt}{\sffamily\bfseries\large\color{teal}#1}\par\nobreak}
+\newcommand{\lead}[1]{\par{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\panel}[1]{\par\begingroup\setlength{\fboxsep}{9pt}%
+\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2pt\relax}\layout #1\end{minipage}}\par\endgroup}
+\newcommand{\E}{\mathbb E}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\ck}[2]{\binom{#1}{#2}}
+\newcommand{\dotat}[1]{\fill[teal] #1 circle (.103);}
+
+\newcommand{\fivegraphs}{%
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\sffamily\small}, thick,draw=muted]
+\begin{scope}[shift={(-5,0)}]
+\foreach \a in {45,135,225,315}{\draw (0,0)--(\a:.96); \dotat{(\a:.96)}}
+\dotat{(0,0)}
+\node[ink] at (0,-1.25) {\textbf{Star}};
+\node[teal] at (0,-1.71) {$k=2,3$};
+\end{scope}
+\begin{scope}[shift={(0,0)}]
+\draw (90:.94)--(162:.94)--(234:.94)--(306:.94)--(18:.94)--cycle;
+\foreach \a in {90,162,234,306,18}{\dotat{(\a:.94)}}
+\node[ink] at (0,-1.25) {\textbf{Five-cycle}};
+\node[teal] at (0,-1.71) {$k=4$};
+\end{scope}
+\begin{scope}[shift={(5,0)}]
+\draw (-.74,.56)--(.37,.56)--(.37,-.56)--(-.74,-.56)--cycle;
+\draw (.37,.56)--(1.13,.91);
+\foreach \p in {(-.74,.56),(.37,.56),(.37,-.56),(-.74,-.56),(1.13,.91)}{\dotat{\p}}
+\node[ink] at (0,-1.25) {\textbf{Square with a leaf}};
+\node[teal] at (0,-1.71) {$k=5$};
+\end{scope}
+\end{tikzpicture}}
+
+\newcommand{\repo}[2]{\href{https://github.com/volodimier/triangle-free-sombor-runner-up/blob/b066ea4d0ab4b14fd3a32995aaa9a07372100d59/#1}{\texttt{#2}}}
+\newcommand{\proofref}[1]{\repo{Six/#1.lean}{#1.lean}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=24pt\hangafter=1\makebox[24pt][l]{\textbf{[#1]}}#2\par}
+\begin{document}
+\color{ink}\raggedbottom\layout\emergencystretch=1.5em
+\pdfbookmark[1]{The classification}{p1}
+{\sffamily\bfseries\fontsize{23}{26}\selectfont
+Second place for connected Sombor sums\\on triangle-free graphs\par}
+{\sffamily\bfseries Volodymyr Osmuk}\enspace
+\href{https://orcid.org/0009-0000-4026-2249}{\small ORCID 0009-0000-4026-2249}\hfill
+{\small 20 December 2026}\par
+{\small\color{rust}AI disclosure. The author directed the project. OpenAI ChatGPT and Codex generated the argument, formal proofs, computational checks and text. See \S10 for the verification scope.\par}
+
+\lead{Abstract.}Among triangle-free graphs, the balanced complete bipartite graph maximizes the connected Sombor sum at every set size. We determine the unique second graph up to isomorphism. At every even order it is the next complete bipartite split. At odd orders from 53 it changes at size eight to the balanced graph minus one edge. The starting order is sharp. A five-cycle gives the only nonbipartite exception. The proof uses degree moments, an exact count of disconnected sets and finite inequalities checked in Lean~4.
+
+\sh{1\quad The classification}
+Let $G$ be a finite simple triangle-free graph on $n\ge4$ vertices, possibly disconnected. Write $d_v=d_G(v)$ for the degree in the \emph{whole graph}. For $2\le k\le n$ put
+\[
+ F_k(G)=\sum_{\substack{S\subseteq V(G),\ |S|=k\\G[S]\ {\rm connected}}}
+ \sqrt{\sum_{v\in S}d_v^2}.
+\]
+Each set counts once. With $a=\lfloor n/2\rfloor$, $b=\lceil n/2\rceil$, define the three graphs
+\[
+ T=K_{a,b},\qquad A=K_{a-1,b+1},\qquad E=T-e
+\]
+where $e$ is any edge. In $A$ a vertex moves from the part of size $a$ to the part of size $b$ and all cross edges are drawn.
+
+\lead{Theorem 1.}The unique maximizer of $F_k$ is $T$. After excluding all copies of $T$, the unique maximizer is given below. All uniqueness statements are up to isomorphism.
+\begin{center}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Order & Move a vertex ($A$) & Delete an edge ($E$)\\
+\midrule
+Even $n\ge4$ & Every $k$ & Never\\
+Odd $5\le n\le9$ & $k\le4$ except $(5,4)$ & $k\ge5$\\
+Odd $11\le n\le19$ & $k\le5$ & $k\ge6$\\
+Odd $21\le n\le51$ & $k\le6$ & $k\ge7$\\
+Odd $n\ge53$ & $k\le7$ & $k\ge8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{At $(5,4)$ the answer is $C_5$.} The three runners-up at order five illustrate the switch.
+\begin{center}\fivegraphs\end{center}
+
+\head{2}{What changes with the size of the set}
+At order five, each of the five ways to omit one vertex of $C_5$ leaves a path on four vertices. Every retained vertex has degree two in the original cycle. Thus $F_4(C_5)=20$. The star has four connected four-sets, each containing the centre, so $F_4(A)=4\sqrt{19}$. The square with a leaf has just four connected four-sets and scores $\sqrt{21}+3\sqrt{18}$.
+
+\sh{Earlier results and the scope of the theorem}
+\lead{Pairs.}At $k=2$ the connected sets are edges, giving Gutman's Sombor index [1]. Gerbner's Theorem 1.5 [2] treats triangle-free maxima for a class of degree indices. Wang, Gao, Zhao and Liu [3] explicitly report a second-largest Sombor result on bipartite graphs in their abstract. We could not check their precise theorem statement. Ba\v si\'c and coauthors [4, Corollary 3.2] give the diameter-three bipartite maximizer. Their four consecutive layers, complete between successive layers, give exactly $E$.
+
+\lead{Triples.}Sultan, Shaveisi and Edalatzadeh [5, Definition 1] define the triplet sum. Ding, Zuo and Jahanbani [6, Conjecture 2] ask about the maximum for connected triangle-free graphs. Our earlier runner-up theorem [7] covers $k=3$ here as part of a result with more general forbidden cliques. The connected-set maximum and quantitative estimates in [8] provide the basis of the graph reduction below.
+
+\lead{Beyond triples.}The higher-order index of You and Deng [9, Eq.~(4)] sums over paths. A connected triple in a triangle-free graph supports exactly one undirected path of length two. Already $K_{1,3}$ separates the conventions at the next size. It contributes $\sqrt{12}$ to $F_4$ and has no path of length three. In $C_4$ four undirected spanning paths correspond to just one connected four-set.
+
+\lead{The full set.}At $k=n$ a connected graph scores $\sqrt{M_1(G)}$, where the first Zagreb index is $M_1(G)=\sum_v d_v^2$. A disconnected graph scores zero. Li and Zhang [10, Theorem 3.3] give the same parity split for second place on bipartite graphs. Indeed $M_1(T)-M_1(E)=2(n-1)$, whereas the loss for $A$ is $n$ at even orders and $2n$ at odd orders. The extension to triangle-free graphs at this endpoint is short. For a nonbipartite triangle-free graph, the edge bounds in \S3 give
+\[
+ M_1(G)\le(n-1)(ab-1)<nab-2(n-1)=M_1(E),
+\]
+since $ab>n-1$. Thus this endpoint follows already from the bipartite result and an elementary estimate.
+
+\sh{Proof strategy}
+We prove a single classification over all $k$. We make no priority claim for the theorem or its formalization. The accompanying \href{https://github.com/volodimier/triangle-free-sombor-runner-up/blob/main/Literature.md}{literature record} gives the search scope and limitations.
+
+First, a degree bound eliminates all but the closest bipartite splits and a few small competitors. Second, we separate the contribution of \emph{all} sets from the correction for disconnected sets. At large odd orders the first term favours $E$, but deleting an edge disconnects enough small sets to reverse that advantage through size seven. Finally we verify the finite range by exact inequalities. This last step determines the smaller transition sizes and the sharp starting order~53.
+
+
+\head{3}{From missing edges to a score gap}
+For a uniformly random $k$-set $S$ write $N=\binom nk$, $D=n/2$ and
+\[
+ R=\sqrt{\frac1k\sum_{v\in S}d_v^2},\qquad
+ I=\mathbf 1_{\{G[S]\ {\rm connected}\}},\qquad
+ f(G)=\frac{F_k(G)}{N\sqrt{k}}=\E[RI].
+\]
+Write $e=e(G)$, $t=ab-e$ and $Z(G)=\sum_v d_v^2$. The open neighbourhoods at the ends of each edge are disjoint independent sets. Summing the degree sums over the edges gives
+\[
+ Z(G)=\sum_{uv\in E(G)}(d_u+d_v)\le ne.
+\]
+If $G$ is nonbipartite, the two neighbourhoods cannot cover $V(G)$, giving $Z(G)\le(n-1)e$. Also $4e^2\le nZ(G)$, hence $e\le\lfloor n^2/4\rfloor=ab$. Equality forces $G\cong T$. Indeed a nonbipartite graph has $e\le n(n-1)/4<ab$, and a bipartite graph needs both an optimal split and all cross edges to reach $ab$.
+
+\sh{A degree comparison}
+Choose a vertex of maximum degree $d$ and let $H$ be the complete bipartite graph between its open neighbourhood and the remaining vertices. Every degree in $H$ dominates the corresponding degree in $G$. On the neighbourhood this follows from independence. Off it every vertex has degree $d$ in $H$. This comparison does not require $G$ to be a subgraph of $H$.
+
+\lead{Lemma 2.}For every graph in Theorem 1,
+\[
+ n(f(T)-f(G))\ \ge\
+ \begin{cases}
+ nt/[2(n-1)] & k=2,\\[2pt]
+ (Z(T)-Z(G))/n-1/4 & k\ge3 .
+ \end{cases}\tag{1}
+\]
+\lead{Proof for pairs.}Cauchy's inequality gives
+\[
+ F_2(G)^2\le e\sum_v d_v^3
+ \le e\,x(n^2-2x)\le e\,ab(a^2+b^2),\qquad x=d(n-d).
+\]
+Here the middle factor comes from $H$ and $x(n^2-2x)$ increases on $[0,n^2/4]$. Since $F_2(T)=ab\sqrt{a^2+b^2}$, we have
+\[
+ f(G)\le f(T)\sqrt{1-t/(ab)}
+ \le f(T)(1-t/(2ab)).
+\]
+The root mean square of $a,b$ is at least $D$, so $f(T)\ge ab/(n-1)$. This proves the first line.
+
+\sh{The incidence estimate for larger sets}
+Let $k\ge3$ and $\Phi(G)=\E[(R^2+D^2)I]$. Each vertex of a connected set must have a neighbour in it. Counting incidences of vertices with sets gives
+\[
+ kN\Phi(G)\le \ck{n-1}{k-1}\bigl(Z(G)+nD^2\bigr)-\sum_v g(d_v),
+ \qquad g(q)=(q^2+D^2)\ck{n-1-q}{k-1}. \tag{2}
+\]
+The subtracted term counts sets in which the chosen vertex is isolated. Equality holds for complete bipartite graphs. We take binomial coefficients to be zero outside their natural range.
+
+\head{4}{Balancing the incidence estimate}
+\lead{The function $g$ is nonincreasing.}Put $z=n-2-q$ for $0\le q\le n-2$. Pascal's identity gives
+\[
+ g(q)-g(q+1)=(q^2+D^2)\ck z{k-2}-(2q+1)\ck z{k-1}.
+\]
+This is nonnegative since $2\binom z{k-1}\le z\binom z{k-2}$ and $(2q+1)z\le 2D^2$, the latter by $(q+1)z\le D^2$. Thus the sum of $g$ in (2) can only decrease when degrees are replaced by those of $H$.
+
+\lead{The balanced split minimizes the sum.}Define $h(j)=((n-j)^2+D^2)\binom jk$. On $H$ the sum of $g$ equals $k(h(d)+h(n-d))$. We verify that $h$ has nondecreasing first differences. Put $p=n-j-2\ge0$. With $\Delta h(j)=h(j+1)-h(j)$,
+\[
+ \Delta^2 h(j)=(p^2+D^2)\ck j{k-2}-(4p+2)\ck j{k-1}+2\ck jk .
+\]
+For $k\ge4$ use $3\binom j{k-1}\le j\binom j{k-2}$ together with
+\[
+ 3(p^2+D^2)-(4p+2)j
+ =\tfrac5{12}(3p-j)^2+\tfrac13j^2+3p+j+3\ge0.
+\]
+For $k=3$ direct expansion gives
+\[
+ \Delta^2 h(j)=j\left(\frac{(5p-3j)^2}{20}+\frac{2j^2}{15}+3p-j+\frac83\right)\ge0,
+\]
+because $2j^2/15-j+8/3$ has negative discriminant. Moving one unit from the larger to the smaller part while they differ by at least two can therefore only decrease the sum of $h$. This proves
+\[
+ \sum_v g(d_v)\ge k(h(d)+h(n-d))\ge k(h(a)+h(b)).
+\]
+
+\lead{Completion of Lemma 2.}Subtract (2) from its equality for $T$ and use $\binom{n-1}{k-1}/(kN)=1/n$ to get
+\[
+ \Phi(T)-\Phi(G)\ge (Z(T)-Z(G))/n .
+\]
+Now $R^2+D^2=nR+(R-D)^2$. The error term $(R-D)^2 I$ is nonnegative on $G$ and at most $1/4$ on $T$, giving the second line of (1). \hfill$\square$
+
+\panel{\textbf{First place.} Since $Z(T)=nab$ and $Z(G)\le ne$, every graph other than a copy of $T$ has $t\ge1$ and a strictly positive score gap in (1). This recovers the first assertion of Theorem~1 and supplies the quantitative estimate needed for second place.}
+
+\head{5}{Reducing the list of contenders}
+\lead{Bipartite graphs.}Fix any bipartition. On a balanced split every nonwinner lies in a copy of $E$. On the next split every graph lies in a copy of $A$. Both hosts are connected because $a,b\ge2$ in $T$, and both are eligible. A proper spanning subgraph of a connected host scores strictly less. To see this, extend a missing edge of the host to a connected $k$-set in the host, adding one neighbour at a time. In the subgraph this set is disconnected or its endpoint degrees have dropped. No other set can gain. On all remaining splits the smaller part has size $a-j$ with $j\ge2$, so
+\[
+ t\ge ab-(a-j)(b+j)=j(j+b-a)\ge h_1,\qquad
+ h_1=\begin{cases}4&n\ \text{even},\\6&n\ \text{odd}.\end{cases}
+\]
+
+\lead{Nonbipartite graphs.}For a maximum-degree vertex $v$, some edge $xy$ lies outside its neighbourhood, or the graph would be bipartite. Neither endpoint can be $v$. Each of the $d$ neighbours of $v$ meets at most one of $x,y$. The remaining $n-d-2$ vertices, including $v$, meet at most $d$ edges each. Thus $d\le n-3$ and
+\[
+ e\le d+1+(n-d-2)d\le\left\lfloor (n-1)^2/4\right\rfloor+1,
+ \qquad t\ge h_0=a-1.
+\]
+By (1) and the two bounds on $Z(G)$, the score gaps $n(f(T)-f(G))$ for these nonbipartite graphs and for the more uneven splits are bounded below by $b_0$ and $b_1$, respectively, where
+\[
+ \begin{array}{c|cc}
+     & b_0 & b_1\\ \hline
+ k=2 & nh_0/[2(n-1)] & nh_1/[2(n-1)]\\
+ k\ge3 & h_0+(ab-h_0)/n-1/4 & h_1-1/4 .
+ \end{array}\tag{3}
+\]
+In deriving (3) we used that the bounds in terms of $t$ increase with $t$. It suffices to prove $n(f(T)-f(A))<b_i$ to eliminate class $i$, even if $E$ later beats $A$.
+
+\sh{Small nonbipartite graphs}
+At order four no odd cycle is possible. At five an odd cycle must span and any chord makes a triangle. Thus only $C_5$ occurs. Its normalized scores for $k=2,3,4,5$ are $1,1,2,2$.
+
+At seven we have $e\le10$, $Z\le60$, $d\le4$. For $k=2,3,4$ count incidences as in (2), now using $6R\le R^2+9$. This gives
+\[
+ 6kN f(G)\le\sum_v (d_v^2+9)\left[\ck6{k-1}-\ck{6-d_v}{k-1}\right].
+\]
+At $q=d_v=0,\ldots,4$ the summands are bounded, respectively for the three sizes, by $4q^2+9q$, $15q^2+30q+6$ and $11q^2+80q+10$, by substitution. Summing gives at most $420,1542,2330$, hence $f(G)<1.8,2.5,2.825$, respectively. Section~9 compares $A$ with these bounds and checks the five-cycle. For every other nonbipartite case we use $b_0$.
+
+
+\head{6}{The average over all sets}
+Write $U_G=\E R$, $L_G=\E[R(1-I)]$, so $f(G)=U_G-L_G$. Both averages have denominator $N$, including when few sets are disconnected. The estimates in this section and the next two settle all orders $n\ge120$.
+
+\sh{A common centre for the three graphs}
+Put $X_v=d_v^2-D^2$, $M=\sum_v X_v$, $Q=\sum_v X_v^2$ and $r_G=\E(R-D)^2$. Write $\alpha=(n-k)/(n-1)$ and $\beta=(k-1)/(n-1)$, so $\alpha+\beta=1$. Then
+\[
+ nU_G=n^2/2+M/n-r_G,\qquad
+ k\E[(R^2-D^2)^2]=(\alpha Q+\beta M^2)/n.
+\]
+The first formula follows by expanding the square in $r_G$ and using $\E R^2=D^2+M/n$. For the second, square $k^{-1}\sum_{v\in S}X_v$. The probabilities of a fixed vertex and a fixed pair appearing are $k/n$ and $k(k-1)/(n(n-1))$, respectively. If $|d_v-D|\le w<D$, divide by $(R+D)^2$ to obtain
+\[
+ \frac{\alpha Q+\beta M^2}{n(n+w)^2}\le kr_G\le
+ \frac{\alpha Q+\beta M^2}{n(n-w)^2}.\tag{4}
+\]
+For a complete split $D\pm s$, summing the two degree classes gives
+\[
+ M=-ns^2,\qquad Q=ns^2(n^2-3s^2).
+\]
+To obtain $T,A$ take $s=\tau,\tau+1$, respectively, where $\tau=(b-a)/2$. For $E$ decrease the two endpoint degrees of $T$ by one. The changes in $M,Q$ are
+\[
+ -2(n-1),\qquad 2(n-1)^2-12(n-1)\tau^2 .
+\]
+In particular $r_A\le(\tau+1)^2$, hence $n(U_T-U_A)\le 2(\tau+1)^2-\tau^2$, giving $2$ for even orders and $4.25$ for odd orders.
+
+\sh{The difference between the contenders}
+At even orders, (4) gives $kr_A\le(1-1/n)^{-2}<1.02$, so
+\[
+ n(U_A-U_E)\ge 1-2/n-1.02/k. \tag{5}
+\]
+At odd orders set $x=1/n\le1/120$ and use $w=3/2$ for both $A$ and $E$. In (4) the coefficients of $\alpha$ for $A$ are bounded below and above by
+\[
+ \frac{(9/4)(1-27x^2/4)}{(1+3x/2)^2}>2.193,\qquad
+ \frac{9/4}{(1-3x/2)^2}<2.308.
+\]
+For $E$ the upper coefficient is at most $(1/4+2x)/(1-3x/2)^2<0.274$. Both graphs have $\beta$ coefficients between $0$ and $(9/4)^2 x/(1-3x/2)^2<0.044$. Since $k/n=\alpha/n+\beta$, these rational bounds give
+\[
+ 1.91<B:=nk(U_E-U_A)=2k/n+k(r_A-r_E)<2.34.\tag{6}
+\]
+
+\head{7}{The cost of moving one vertex}
+Write $m=a$, so $m\ge60$. The disconnected sets of $K_{u,v}$ are those within one part. Thus $NL_{K_{u,v}}=v\binom uk+u\binom vk$. Set
+\[
+ P=\ck m{k-1},\qquad H=\ck m{k-2},\qquad c=n/N,\qquad \Delta_L=N(L_A-L_T).
+\]
+Subtracting these counts and applying Pascal's identity gives
+\[
+ \Delta_L=\begin{cases}
+ (k-3+(k-1)/m)P & n=2m,\\[2pt]
+ (2k-6+2(k-1)/m)P+(k-3)H & n=2m+1.
+ \end{cases}\tag{7}
+\]
+For instance, the odd difference is $(m-1)\binom{m+1}{k-1}-(m+2)\binom{m-1}{k-1}-P$. Use $(m+2-k)H=(k-1)P$ to obtain (7), even when $P=0$.
+
+\sh{Binomial estimates}
+Write $cP=k\binom m{k-1}/\binom{n-1}{k-1}$. When $P>0$ the factors in the ratio are at most $1/2$ except possibly the first at even orders. For $P=0$ the bound is immediate. At odd orders use also $2m+2-k\ge m$ when $H\ne0$. This gives
+\[
+ cP\le \frac{k}{2^{k-1}}
+ \begin{cases}120/119& n=2m,\\1& n=2m+1,\end{cases}
+ \qquad
+ cH\le \frac{k(k-1)}{30\cdot 2^{k-1}}\quad(n=2m+1),
+\]
+where the latter follows by writing $cH=\frac{k(k-1)}{2m+2-k}\binom m{k-2}/\binom{2m}{k-2}$.
+For $k\ge3$, (7) now gives
+\[
+ c\Delta_L\le
+ \begin{cases}
+ \displaystyle\frac{120}{119}\frac{k}{2^{k-1}}\left(k-3+\frac{k-1}{60}\right)<0.652
+    & n=2m,\\[6pt]
+ \displaystyle\frac{k}{2^{k-1}}\left(2(k-3)+\frac{(k-1)(k-2)}{30}\right)\le1.375
+    & n=2m+1.
+ \end{cases}
+\]
+Check $k=3,4,5,6$ directly. Thereafter each summand decreases by successive ratios. For $k=2$ the exact values are negative at even orders and $-2+1/m$ at odd orders. By \S6 the loss $n(f(T)-f(A))$ is below $2.652$ or $5.63$ for $k\ge3$, and below $2$ or $2.27$ for pairs, in even and odd order respectively. These are strictly below both thresholds in (3).
+
+\sh{Even orders}
+In $E$ an already disconnected set containing one affected endpoint loses at most $1/k$ in $R$ by the arithmetic mean bound. The total loss is at most $2\binom{m-1}{k-1}/k$. For $k\ge3$ the newly disconnected sets contain both endpoints and $k-2$ other vertices on one side. Their total weight is at least $2(m-1)\binom{m-1}{k-2}$, enough to offset the loss. At $k=2$ the missing pair alone contributes $m-1$. Thus $L_E\ge L_T$. In (5) the lower bound exceeds $c\Delta_L$ for $k=2$, for $k=3$ (use $c\Delta_L<0.026$), and for $k\ge4$. Hence $f(A)>f(E)$.
+
+\head{8}{The switch at eight}
+Let $n=2m+1\ge121$ and set $J=nk(L_E-L_A)$. The sign of $nk(f(E)-f(A))=B-J$ depends on whether the disconnected sets offset the advantage in (6). Let $W$ be the sum of $R$ on sets newly disconnected by deleting the edge, evaluated in $E$. Let $O$ denote the total decrease of $R$ on sets already disconnected in $T$. Then
+\[
+ J=kc(W-O-\Delta_L).
+\]
+\lead{Old sets.}If a set lies on one side and contains the affected endpoint its loss is $d-\sqrt{d^2-(2d-1)/k}$, where $d=m$ or $m+1$. Rationalizing bounds this below by $(1-1/(2m))/k$. The arithmetic mean bounds it above by $1/k$. The counts on the two sides are $P$ and $(1-(k-1)/m)P$, giving
+\[
+ \frac{1-1/(2m)}{k}\left(2-\frac{k-1}{m}\right)P\le O\le 2P/k. \tag{8}
+\]
+
+\lead{New sets.}For $k\ge3$ a new set contains both endpoints and $k-2$ other vertices all on one side. Extra vertices on both sides would reconnect the endpoints by a path of length three. The two counts are $H_1=\binom{m-1}{k-2}$ and $H$. Bounding by the maximum degree in each group and then by its arithmetic mean gives
+\[
+ W_*-4H/k\le W\le W_*,\qquad W_*=(m+1)H_1+mH.
+\]
+Indeed the respective means are $m+1-3/k$ and $m-1/k$. At $k=2$ there is only one new set and its weight is at least $m-1/2$. Subtracting an extra $m+1$ on the left suffices. Substitute $H_1=(1-(k-2)/m)H$ and use $(m+2-k)H=(k-1)P$. Then
+\[
+ W_*-(k-3)H=2(k-1)(1+1/m)P+(k-2)H/m.
+\]
+Combining with (7) gives the cancellation
+\[
+ W_*-\Delta_L=4P+\frac{k-2}{m}H. \tag{9}
+\]
+
+\lead{Sizes eight and above.}At $k=8$ retain the lower bound on $O$ in the coefficient of $P$. For $k\ge9$ use $O\ge0$. With $\delta_8=(119/120)(2-7/60)/8$ and $\delta_k=0$ for $k\ge9$, the estimates of \S7 give
+\[
+ J\le\frac{k^2}{2^{k-1}}\left(4+\frac{(k-1)(k-2)}{1800}-\delta_k\right)<1.895 .
+\]
+The bound at eight is below $1.895$, and at nine it is below $1.276$. Both summands decrease from nine by successive ratios. Therefore $J<B$.
+
+\lead{Sizes two through seven.}Here $H/P\le(k-1)/55$. In $2^{k-1}cP/k$ the factors are $1-i/(2m-i)$ for $0\le i\le k-2$. Their product is at least one minus the sum of the subtracted fractions, with $2m-i\ge115$. Put $\eta_2=61/60$ and $\eta_k=0$ otherwise. We get
+\[
+ J\ge\frac{k^2}{2^{k-1}}\left(1-\frac{(k-1)(k-2)}{230}\right)
+ \left(4-\frac2k-\frac{4(k-1)}{55k}-\eta_k\right)>2.43 .
+\]
+The six rational bounds have their minimum at seven. Hence $J>B$, completing the comparison at large orders.
+
+
+\head{9}{The finite range and the sharp boundary}
+There are $\sum_{n=4}^{119}(n-1)=7\,018$ admissible pairs below order 120. We give the finite procedure explicitly. Lean proves the validity of the bounds and checks the resulting inequalities by kernel reduction. The implementation uses $s_0=10^8$ and computes integer bounds for $s_0Nn f(G)$ at $G=T,A,E$.
+
+\sh{Computing the bounds}
+\lead{All sets.}Outside the cases listed below, use the two bounds in (4) with $w=\tau,\tau+1,\tau+1$ for $T,A,E$ respectively. Substitute them in $nU_G=n^2/2+M/n-r_G$. Round outwards using $u\mathbin{\mathrm{div}}v\le u/v\le (u\mathbin{\mathrm{div}}v)+1$ on nonnegative integers with $v>0$.
+
+For $n\le7$, for $k=5$ at $n=9,11$, for $k=6$ at $17\le n\le21$, and for $k=7$ at $41\le n\le61$, use direct sums instead. For each of these cases define
+\[
+ P_{u,v}(\ell,r,t,z)=\sum_{i=0}^t\ck ui\ck v{t-i}
+ \sqrt{(i\ell^2+(t-i)r^2+z)/k}.
+\]
+For $K_{u,v}$ use $NU=P_{u,v}(v,u,k,0)$. For $E$, select neither, one or both endpoints separately. With $P'(t,z)=P_{a-1,b-1}(b,a,t,z)$, $x=(b-1)^2$ and $y=(a-1)^2$,
+\[
+ NU_E=P'(k,0)+P'(k-1,x)+P'(k-1,y)+P'(k-2,x+y).
+\]
+
+\lead{Disconnected sets.}Use \S7 for complete bipartite graphs. For $E$ the sets lying wholly in the part of size $a$ contribute to $NL_E$ the quantity
+\[
+ b\ck{a-1}{k}+\ck{a-1}{k-1}\sqrt{((k-1)b^2+x)/k}.
+\]
+Add the analogous expression with $a,b$ and $x,y$ interchanged. For $k\ge3$ the new disconnected sets contribute
+\[
+ \ck{a-1}{k-2}\sqrt{(x+y+(k-2)b^2)/k}
+ +\ck{b-1}{k-2}\sqrt{(x+y+(k-2)a^2)/k}.
+\] At $k=2$ add $\sqrt{(x+y)/2}$ just once. These are precisely the sets counted in \S8, now valid for both parities.
+
+\lead{Integer checks.}For each radical $\sqrt{z/k}$, accept scaled bounds $l,u$ only with $kl^2\le s_0^2z\le ku^2$. Integer Newton iterations suggest endpoints. Safe wider bounds cover failed guesses. Subtract the upper loss from the lower all-set sum for a lower score bound and reverse the roles for the upper bound.
+
+For each pair the upper bound on $n(f(T)-f(A))$ must be below $b_1$ and, where required in \S5, below $b_0$. Check the extra inequalities of \S5 at orders five and seven. Demand strict separation of $A$ and $E$ in the direction in Theorem~1, except at $(5,4)$ where both lie below $C_5$. All checks succeed. The strict subgraph argument in \S5 excludes ties with proper subgraphs. Together with \S\S6--8 this proves Theorem~1. \hfill$\square$
+
+\head{10}{Verification and reproducibility}\fontsize{11.1}{14.35}\selectfont
+\sh{Reading the boundary}
+Let $g=nk(f(E)-f(A))$. Positive values favour deletion. For orientation, direct sums give the following enclosing intervals. The signs in the proof follow from the formal inequalities.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}rrll@{}}
+\toprule
+$n$ & $k$ & Interval for $g$ & Runner-up\\
+\midrule
+51 & 7 & $(0.00368432,\ 0.00368433)$ & $E$\\
+53 & 7 & $(-0.02594463,\ -0.02594462)$ & $A$\\
+53 & 8 & $(0.83462418,\ 0.83462419)$ & $E$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular the rule starting at odd order 53 cannot start at the preceding odd order. To reproduce these intervals, round each direct connected-set root mean square down to a multiple of $10^{-22}$ and allow one unit of that precision per set. The resulting uncertainty in the difference is at most $2nk\cdot 10^{-22}$.
+
+\sh{From the statement to the checked files}
+The accompanying \repo{Solution.lean}{Solution.lean} uses the raw $F_k$ on \texttt{Fin n}. A bijective relabelling preserves degrees, induced connectivity and the score. The predicate \texttt{Six.IsSecond} includes eligibility and quantifies over all eligible competitors. It requires equality precisely for an isomorphic graph.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Declaration in \texttt{Six} & Assertion\\
+\midrule
+\texttt{first\_place} & The maximum and its equality case\\
+\texttt{witnesses} & Existence and eligibility of $A,E$\\
+\texttt{move\_runner\_up} & The $A$ cases, with uniqueness\\
+\texttt{deletion\_runner\_up} & The $E$ cases, with uniqueness\\
+\texttt{pentagon} & The unique exception at $(5,4)$\\
+\texttt{cutoff\_eight} & The strict switch for odd $n\ge53$\\
+\texttt{boundary\_51} & $F_7(E)>F_7(A)$ at order 51\\
+\bottomrule
+\end{tabular}
+\end{center}
+The proof uses the \texttt{Connected} modules of [8]. See \proofref{Reduce} for the graph reduction, \proofref{Mom} and \proofref{Loss} for the two contributions, and \proofref{Large} for their large-order comparison. The integer test is specified in \proofref{TableDefs} and proved in seven blocks in \proofref{TableCheck} using \texttt{decide +kernel}. The two ranges meet in \proofref{All}. An additional \repo{checks/Alignment.lean}{alignment check} derives the table with the ranges written explicitly.
+
+\sh{Scope of the checks}
+Run \texttt{lake exe cache get} and \texttt{python3 verify.py} in the repository with Lean 4.37.0. The local run audited 269 declarations and replayed 1,064 logical declarations from 63 modules. The supplementary Python experiments include enumeration of all 139,719 labelled triangle-free graphs on four to seven vertices. The Lean proof is independent of these experiments.
+
+The separate \repo{Verification.md}{verification record} documents acceptance by six Comparator checkers using an outer sandbox because the default sandbox was restricted on the host. This is a local check. The seven placeholders in \repo{Challenge.lean}{Challenge.lean} are specification targets. The solution imports none of them.
+
+\head{11}{References and project record}
+{\fontsize{11.15}{14.25}\selectfont\setlength{\parskip}{8pt}\emergencystretch=1.5em
+\refitem{1}{I.~Gutman. \href{https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_11-16.pdf}{Geometric approach to degree-based topological indices: Sombor indices}. \emph{MATCH Commun. Math. Comput. Chem.} \textbf{86} (2021), 11--16.}
+\refitem{2}{D.~Gerbner. On extremal values of some degree-based topological indices with a forbidden or a prescribed subgraph. \emph{Discrete Appl. Math.} \textbf{360} (2025), 459--466.
+\href{https://arxiv.org/abs/2402.13403}{Preprint}. \doi{10.1016/j.dam.2024.10.008}.}
+\refitem{3}{Z.~Wang, F.~Gao, D.~Zhao and H.~Liu. Sharp upper bound on the Sombor index of bipartite graphs with a given diameter. \emph{J. Appl. Math. Comput.} \textbf{70} (2024), 27--46. Abstract consulted. \doi{10.1007/s12190-023-01955-8}.}
+\refitem{4}{M.~Ba\v si\'c, I.~M.~Jovanovi\'c, M.~Sepehr and N.~Jafari Rad. On extremal Sombor index of bipartite graphs with given order and diameter. \emph{Filomat} \textbf{40} (2026), 1513--1539. \doi{10.2298/FIL2604513B}.}
+\refitem{5}{M.~A.~Sultan, F.~Shaveisi and B.~Edalatzadeh. Triplet Sombor index of graphs. \emph{MATCH Commun. Math. Comput. Chem.} \textbf{97} (2027), 1263--1280. \doi{10.46793/match.97-3.18026}.}
+\refitem{6}{X.~Ding, X.~Zuo and A.~Jahanbani. On the triplet Sombor index: corrections and extremal results. \emph{MATCH Commun. Math. Comput. Chem.} \textbf{98} (2027), 457--476. \doi{10.46793/match.98-1.46726}.}
+\refitem{7}{V.~Osmuk (project lead). \href{https://github.com/volodimier/triplet-sombor-runner-up/tree/0689d3a7146ff948722d3d85725de0af35b86053}{Second place and sharp gaps for the triplet Sombor index}. Lean project, 2026. Revision \texttt{0689d3a7}, theorem \texttt{RunnerUp.triangle\_free\_runner\_up}.}
+\refitem{8}{V.~Osmuk (project lead). \href{https://github.com/volodimier/connected-sombor-turan/tree/3c13c15bcb92b94d63bbbdac1577a802289aae2d}{A sharp Tur\'an bound for connected Sombor sums}. Lean project, 2026. Revision \texttt{3c13c15b}, \href{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-20-000112&version=1}{Palomar 2026-12-20-000112, version 1}.}
+\refitem{9}{M.~You and H.~Deng. On higher-order Sombor index. \emph{Commun. Comb. Optim.} \textbf{9} (2024), 579--594. \doi{10.22049/cco.2023.28658.1654}.}
+\refitem{10}{S.~Li and M.~Zhang. Sharp upper bounds for Zagreb indices of bipartite graphs with a given diameter. \emph{Appl. Math. Lett.} \textbf{24} (2011), 131--137. \doi{10.1016/j.aml.2010.08.032}.}
+}
+\sh{Authorship and AI disclosure}
+Volodymyr Osmuk initiated and directed the project. OpenAI ChatGPT and Codex generated the mathematics, Lean proofs, checks, literature search and manuscript. The automated checks establish the formal conclusions within the stated assumptions. They do not establish priority, certify the prose or constitute human peer review. References [5] and [6] use their assigned issue years. Their texts were available at the time of the search.
+
+\panel{\textbf{Proof revision.} \href{https://github.com/volodimier/triangle-free-sombor-runner-up/tree/b066ea4d0ab4b14fd3a32995aaa9a07372100d59}{\texttt{volodimier/triangle-free-sombor-runner-up}}\\
+\texttt{b066ea4d0ab4b14fd3a32995aaa9a07372100d59}\\
+The links to Lean files point to this revision. The source of this paper and the literature record accompany the manuscript in the repository.}
+\end{document}

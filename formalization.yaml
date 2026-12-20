@@ -40,7 +40,7 @@ sources:
         orcid: "0009-0000-4026-2249"
     type: original-proof
     relationship: other
-    location: "README.md, Classification and Proof"
+    location: "paper/main.pdf, Theorem 1 and Sections 3–10, and README.md, Classification"
     note: >-
       AI-generated argument and formal proof developed under the
       maintainer's direction. No publication priority is claimed.
@@ -53,6 +53,24 @@ sources:
     note: >-
       The abstract reports the second-largest ordinary Sombor index
       among bipartite graphs. This overlaps with the pair case.
+  - title: Sharp upper bounds for Zagreb indices of bipartite graphs with a given diameter
+    authors: [Shuchao Li, Minjie Zhang]
+    id: https://doi.org/10.1016/j.aml.2010.08.032
+    type: paper
+    location: Theorem 3.3
+    relationship: background
+    note: >-
+      The first Zagreb index gives the same bipartite runner-up at
+      k=n because a connected graph scores its square root.
+  - title: On higher-order Sombor index
+    authors: [Meiling You, Hanyuan Deng]
+    id: https://doi.org/10.22049/cco.2023.28658.1654
+    type: paper
+    location: Equation (4)
+    relationship: background
+    note: >-
+      The path-based index agrees for pairs and triangle-free triples
+      but generally differs for larger sets.
 
 related_formalizations:
   - id: https://github.com/volodimier/connected-sombor-turan/tree/3c13c15bcb92b94d63bbbdac1577a802289aae2d
@@ -96,16 +114,18 @@ fidelity:
     Vertices use Fin n and equality cases use graph isomorphisms.
     The formal proof uses a common center in the second-moment estimates
     and starts the analytic argument at order 120. It verifies all
-    smaller cases using integer intervals inside Lean. The preliminary
-    draft used a Taylor bound from order 401 and an external finite check.
+    smaller cases using integer intervals inside Lean. The paper follows
+    these ranges. Its illustrative decimal intervals and historical
+    discussion are outside the seven formal statements.
 
 review:
   status: agent-reviewed
   reviewers: [OpenAI Codex]
   notes: >-
     Separate checks compare the direct definition of the score and
-    the ranges of the draft with the public statements. No human peer
-    review or independent publication priority assessment is claimed.
+    the ranges of Theorem 1 with the public statements. Literature.md
+    records the search and its limitations. No human peer review or
+    publication priority is claimed.
 
 alignment:
   namespace: Six
