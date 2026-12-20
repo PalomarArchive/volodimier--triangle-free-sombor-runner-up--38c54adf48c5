@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+type: software
+title: "Second place for connected Sombor sums on triangle-free graphs"
+message: >-
+  Cite the revision you used. Volodymyr Osmuk directed this project.
+  OpenAI ChatGPT and Codex generated the mathematics, Lean proofs and
+  exposition. See the README for the scope of the formal verification.
+authors:
+  - family-names: Osmuk
+    given-names: Volodymyr
+    orcid: "https://orcid.org/0009-0000-4026-2249"
+repository-code: "https://github.com/volodimier/triangle-free-sombor-runner-up"
+license: MIT

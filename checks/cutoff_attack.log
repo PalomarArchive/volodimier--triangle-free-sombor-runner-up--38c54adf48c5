@@ -1,0 +1,8 @@
+k=2, smallest lower bound at n=5, margin > 0.326816298598
+k=3, smallest lower bound at n=5, margin > 1.852524343826
+k=4, smallest lower bound at n=5, margin > 0.250196035697
+k=5, smallest lower bound at n=9, margin > 0.242493486658
+k=6, smallest lower bound at n=19, margin > 0.045475483735
+k=7, smallest lower bound at n=51, margin > 0.003684324984
+k=8, smallest lower bound at n=100000000000000000001, margin > 0.125000000000
+PASS. Verified strict separation for 14,017 odd-order candidate pairs.

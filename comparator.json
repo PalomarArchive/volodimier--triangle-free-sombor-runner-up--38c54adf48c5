@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Six.first_place",
+    "Six.witnesses",
+    "Six.move_runner_up",
+    "Six.deletion_runner_up",
+    "Six.pentagon",
+    "Six.cutoff_eight",
+    "Six.boundary_51"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

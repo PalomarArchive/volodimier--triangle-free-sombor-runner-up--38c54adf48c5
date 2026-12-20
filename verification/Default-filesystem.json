@@ -1,0 +1,40 @@
+{"version": "0.1.0",
+ "sandboxed": true,
+ "report":
+ {"resolve_dependencies":
+  {"output":
+   {"proc":
+    {"stdout": "",
+     "stderr": "bwrap: Can't create file /root: Read-only file system\n"}},
+   "judgement": "failure"},
+  "kernel_reports":
+  {"nanoda": {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+   "lean4lean": {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+   "con-ron": {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+   "con-leche": {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+   "Lean paranoid": {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+   "Lean default": {"output": {"str": {"string": ""}}, "judgement": "skipped"}},
+  "export_solution":
+  {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+  "export_challenge":
+  {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+  "config":
+  {"theorem_names":
+   ["Six.first_place",
+    "Six.witnesses",
+    "Six.move_runner_up",
+    "Six.deletion_runner_up",
+    "Six.pentagon",
+    "Six.cutoff_eight",
+    "Six.boundary_51"],
+   "solution_module": "Solution",
+   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+   "definition_names": [],
+   "challenge_module": "Challenge"},
+  "compare_statements":
+  {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+  "check_axioms": {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+  "build_solution": {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+  "build_challenge":
+  {"output": {"str": {"string": ""}}, "judgement": "skipped"}},
+ "judgement": "failure"}

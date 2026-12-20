@@ -1,0 +1,14 @@
+n=4: checked 41 triangle-free labelled graphs
+n=5: checked 388 triangle-free labelled graphs
+n=6: checked 5,789 triangle-free labelled graphs
+n=7: checked 133,501 triangle-free labelled graphs
+Checked through 50
+Checked through 100
+Checked through 150
+Checked through 200
+Checked through 250
+Checked through 300
+Checked through 350
+Checked through 400
+PASS for all 79797 (n,k) pairs from n=4 through 400
+Includes every reduction inequality needed in the finite range.

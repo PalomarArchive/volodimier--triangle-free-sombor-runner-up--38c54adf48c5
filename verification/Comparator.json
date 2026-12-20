@@ -1,0 +1,65 @@
+{"version": "0.1.0",
+ "sandboxed": false,
+ "report":
+ {"resolve_dependencies":
+  {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+  "kernel_reports":
+  {"nanoda":
+   {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+   "lean4lean":
+   {"output":
+    {"proc":
+     {"stdout":
+      "[anonymous]:thmDecl _private.Six.TableCheck.0.Six.block4._proof_1_1: lean4lean took 8009\n[anonymous]:thmDecl _private.Six.TableCheck.0.Six.block1._proof_1_1: lean4lean took 3468\n[anonymous]:thmDecl _private.Six.TableCheck.0.Six.block7._proof_1_1: lean4lean took 6418\n[anonymous]:thmDecl _private.Six.TableCheck.0.Six.block6._proof_1_1: lean4lean took 5811\n[anonymous]:thmDecl _private.Six.TableCheck.0.Six.block5._proof_1_1: lean4lean took 5238\n[anonymous]:thmDecl _private.Six.TableCheck.0.Six.block3._proof_1_1: lean4lean took 7027\n[anonymous]:thmDecl _private.Six.TableCheck.0.Six.block2._proof_1_1: lean4lean took 4343\nchecked 18376 declarations\n",
+      "stderr": ""}},
+    "judgement": "success"},
+   "con-ron":
+   {"output":
+    {"proc":
+     {"stdout": "con-ron: accepted 18379 declarations (--verified)\n",
+      "stderr": ""}},
+    "judgement": "success"},
+   "con-leche":
+   {"output":
+    {"proc":
+     {"stdout": "con-leche: accepted 18379 declarations (--verified)\n",
+      "stderr":
+      "con-leche: stats: phases: parse 0.2s (index 0.0s), check 9.2s\ncon-leche: stats: check pool: 9.274s wall, 9 workers, 18379 records, busy 51.088s (61.2%); tail 6.353s after the last start, 9 busy then, 24.836s worker-time in it (43.4%)\ncon-leche: stats: peak RSS 2.95 GiB\n"}},
+    "judgement": "success"},
+   "Lean paranoid":
+   {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+   "Lean default":
+   {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"}},
+  "export_solution":
+  {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+  "export_challenge":
+  {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+  "config":
+  {"theorem_names":
+   ["Six.first_place",
+    "Six.witnesses",
+    "Six.move_runner_up",
+    "Six.deletion_runner_up",
+    "Six.pentagon",
+    "Six.cutoff_eight",
+    "Six.boundary_51"],
+   "solution_module": "Solution",
+   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+   "definition_names": [],
+   "challenge_module": "Challenge"},
+  "compare_statements":
+  {"output": {"str": {"string": ""}}, "judgement": "success"},
+  "check_axioms": {"output": {"str": {"string": ""}}, "judgement": "success"},
+  "build_solution":
+  {"output":
+   {"proc":
+    {"stdout": "Build completed successfully (3531 jobs).\n", "stderr": ""}},
+   "judgement": "success"},
+  "build_challenge":
+  {"output":
+   {"proc":
+    {"stdout":
+     "⚠ [3387/3389] Replayed Challenge\nwarning: Challenge.lean:69:8: declaration uses `sorry`\nwarning: Challenge.lean:75:8: declaration uses `sorry`\nwarning: Challenge.lean:82:8: declaration uses `sorry`\nwarning: Challenge.lean:89:8: declaration uses `sorry`\nwarning: Challenge.lean:96:8: declaration uses `sorry`\nwarning: Challenge.lean:99:8: declaration uses `sorry`\nwarning: Challenge.lean:106:8: declaration uses `sorry`\nBuild completed successfully (3389 jobs).\n",
+     "stderr": ""}},
+   "judgement": "success"}},
+ "judgement": "accepted"}

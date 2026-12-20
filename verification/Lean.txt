@@ -1,0 +1,715 @@
+Also auditing 78 projections and generated equations.
+Checked 63 proof modules, 191 public results and 7 targets.
+$ lean --version
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+$ lake build
+Build completed successfully (3531 jobs).
+$ lake build Challenge
+⚠ [3387/3389] Replayed Challenge
+warning: Challenge.lean:69:8: declaration uses `sorry`
+warning: Challenge.lean:75:8: declaration uses `sorry`
+warning: Challenge.lean:82:8: declaration uses `sorry`
+warning: Challenge.lean:89:8: declaration uses `sorry`
+warning: Challenge.lean:96:8: declaration uses `sorry`
+warning: Challenge.lean:99:8: declaration uses `sorry`
+warning: Challenge.lean:106:8: declaration uses `sorry`
+Build completed successfully (3389 jobs).
+$ lake env lean -DwarningAsError=true Audit.lean
+def CS.sets : {V : Type} → [Fintype V] → SimpleGraph V → ℕ → Finset (Finset V) :=
+fun {V} [Fintype V] G k => {s ∈ Finset.powersetCard k Finset.univ | (SimpleGraph.induce (↑s) G).Connected}
+def CS.weight : {V : Type} → [Fintype V] → (G : SimpleGraph V) → [DecidableRel G.Adj] → Finset V → ℝ :=
+fun {V} [Fintype V] G [DecidableRel G.Adj] s => √(∑ x ∈ s, ↑(G.degree x) ^ 2)
+def CS.score : {V : Type} → [Fintype V] → (G : SimpleGraph V) → [DecidableRel G.Adj] → ℕ → ℝ :=
+fun {V} [Fintype V] G [DecidableRel G.Adj] k => ∑ s ∈ CS.sets G k, CS.weight G s
+def CS.multi : {V : Type} → {r : ℕ} → (V → Fin r) → SimpleGraph V :=
+fun {V} {r} c => { Adj := fun v w => c v ≠ c w, symm := ⋯, loopless := ⋯ }
+def CS.part : {V : Type} → [Fintype V] → {r : ℕ} → (V → Fin r) → Fin r → ℕ :=
+fun {V} [Fintype V] {r} c i => {v | c v = i}.card
+def Six.cut : {n : ℕ} → (Fin n → Fin 2) → Fin n → Fin n → SimpleGraph (Fin n) :=
+fun {n} c x y => CS.multi c \ SimpleGraph.edge x y
+def Six.IsSecond : {n : ℕ} → (H : SimpleGraph (Fin n)) → [DecidableRel H.Adj] → ℕ → Prop :=
+fun {n} H [DecidableRel H.Adj] k =>
+  H.CliqueFree 3 ∧
+    ¬Nonempty (H ≃g SimpleGraph.turanGraph n 2) ∧
+      ∀ (G : SimpleGraph (Fin n)) [inst_1 : DecidableRel G.Adj],
+        G.CliqueFree 3 →
+          ¬Nonempty (G ≃g SimpleGraph.turanGraph n 2) →
+            CS.score G k ≤ CS.score H k ∧ (CS.score G k = CS.score H k ↔ Nonempty (G ≃g H))
+def SimpleGraph.turanGraph : (n : ℕ) → ℕ → SimpleGraph (Fin n) :=
+fun n r => { Adj := fun v w => ↑v % r ≠ ↑w % r, symm := ⋯, loopless := ⋯ }
+def SimpleGraph.cycleGraph : (n : ℕ) → SimpleGraph (Fin n) :=
+fun x =>
+  match x with
+  | 0 => ⊥
+  | 1 => ⊥
+  | n.succ.succ => { Adj := fun a b => a - b = 1 ∨ b - a = 1, symm := ⋯, loopless := ⋯ }
+def SimpleGraph.CliqueFree.{u_1} : {α : Type u_1} → SimpleGraph α → ℕ → Prop :=
+fun {α} G n => ∀ (t : Finset α), ¬G.IsNClique n t
+Six.first_place {n k : ℕ} (hn : 4 ≤ n) (hk : 2 ≤ k) (hkn : k ≤ n) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+  (hg : G.CliqueFree 3) :
+  (SimpleGraph.turanGraph n 2).CliqueFree 3 ∧
+    CS.score G k ≤ CS.score (SimpleGraph.turanGraph n 2) k ∧
+      (CS.score G k = CS.score (SimpleGraph.turanGraph n 2) k ↔ Nonempty (G ≃g SimpleGraph.turanGraph n 2))
+Six.witnesses {n : ℕ} (hn : 4 ≤ n) :
+  ∃ c d x y,
+    CS.part c 0 = n / 2 ∧
+      CS.part d 0 = n / 2 - 1 ∧
+        c x = 0 ∧
+          c y = 1 ∧
+            Nonempty (CS.multi c ≃g SimpleGraph.turanGraph n 2) ∧
+              (CS.multi d).CliqueFree 3 ∧
+                ¬Nonempty (CS.multi d ≃g SimpleGraph.turanGraph n 2) ∧
+                  (Six.cut c x y).CliqueFree 3 ∧ ¬Nonempty (Six.cut c x y ≃g SimpleGraph.turanGraph n 2)
+Six.move_runner_up {n k : ℕ} (hn : 4 ≤ n) (hk : 2 ≤ k) (hkn : k ≤ n) (hex : n ≠ 5 ∨ k ≠ 4)
+  (hw : n % 2 = 0 ∨ k ≤ if n < 11 then 4 else if n < 21 then 5 else if n < 53 then 6 else 7) (d : Fin n → Fin 2)
+  (hd : CS.part d 0 = n / 2 - 1) : Six.IsSecond (CS.multi d) k
+Six.deletion_runner_up {n k : ℕ} (hn : 4 ≤ n) (hk : 2 ≤ k) (hkn : k ≤ n) (ho : n % 2 = 1)
+  (hw : (if n < 11 then 5 else if n < 21 then 6 else if n < 53 then 7 else 8) ≤ k) (c : Fin n → Fin 2)
+  (hc : CS.part c 0 = n / 2) (x y : Fin n) (hx : c x = 0) (hy : c y = 1) : Six.IsSecond (Six.cut c x y) k
+Six.pentagon : Six.IsSecond (SimpleGraph.cycleGraph 5) 4
+Six.cutoff_eight {n k : ℕ} (hn : 53 ≤ n) (ho : n % 2 = 1) (hk : 2 ≤ k) (hkn : k ≤ n) (c d : Fin n → Fin 2)
+  (hc : CS.part c 0 = n / 2) (hd : CS.part d 0 = n / 2 - 1) (x y : Fin n) (hx : c x = 0) (hy : c y = 1) :
+  (CS.score (Six.cut c x y) k < CS.score (CS.multi d) k ↔ k ≤ 7) ∧
+    (CS.score (CS.multi d) k < CS.score (Six.cut c x y) k ↔ 8 ≤ k)
+Six.boundary_51 (c d : Fin 51 → Fin 2) (hc : CS.part c 0 = 25) (hd : CS.part d 0 = 24) (x y : Fin 51) (hx : c x = 0)
+  (hy : c y = 1) : CS.score (CS.multi d) 7 < CS.score (Six.cut c x y) 7
+'CS.two_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.balanced_sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.split_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.moved_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.pair_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.balance_sum_capped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.balance_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.clone_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.shifted_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.correction_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.shifted_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.mem_sets_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.mem_sets_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.m_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.Q_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.cap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.cap_multi_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.joint_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.dominate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.gap_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.edge_z_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.edge_degree_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.edge_degree_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.degree_cube_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.edge_turan_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.edge_z_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.edge_z_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.Z_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.choose_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.phi_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.gap_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.labelled_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.score_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.edges_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.multi_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.sum_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.sum_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.multi_degree_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.degrees_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.turan_colors' depends on axioms: [propext, Quot.sound]
+'CS.colors_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.multi_degree_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.centred_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.upper_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.centred_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.m_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.upper_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.turan_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.multi_Z_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.parts_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.edges_multi_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.weight_multi_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.score_multi_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.shifted_phi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.gap_constant_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.lower_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.edge_deficit_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.unique_of_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.whole_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.whole_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.whole_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.criteria' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.approx_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.approx_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.J_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.J_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_mph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_pascal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.gapEven_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.gapOdd_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_H_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.gapEven_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.gapOdd_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_P_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_P_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_H_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bin_P_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bracket_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bracket_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.general_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cycle_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.f_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Compared.of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Compared.of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Compared.of_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.graph_alternatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.u_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.u_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.quickC_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.rootN_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.groupsN_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.fullN_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cutN_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.large_even_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.large_odd_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.large_criteria' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.large_b1_le_b0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.large_even_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.large_odd_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.large_odd_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.large_far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.loss_excluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.loss_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.loss_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.loss_old_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.loss_old_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.loss_old_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.loss_new_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.loss_new_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.loss_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.mem_sideOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.card_sideOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.mem_excluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.excluded_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.side_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.mem_detached' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.detached_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.detached_equal_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.old_new_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.excluded_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.lossN_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.lossN_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cut_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cut_adj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cut_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.u_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.u_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.u_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.momErr_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.mom_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.momErr_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.momErr_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.sample_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.sample_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.mom_scaled_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.mom_scaled_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.mom_odd_moved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.mom_odd_deleted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.mom_even_moved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.mom_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.mom_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.red_moment_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.red_turan_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.nonbip_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cycle5_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cycle5_not_turan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cycle5_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cycle5_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cycle5_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cycle5_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.red_turan_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.bip_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.nonbip_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.outside_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.no_common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.nonbip_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.nonbip_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.nonbip_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.nonbip_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.near_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.exists_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.same_sizes_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.balanced_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.same_cut_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.candidates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.nonbip_seven_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.multi_centres' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cut_centres' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Centres.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.subgraph_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.subgraph_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.table_criteria' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.finite_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.first_place' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.move_runner_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.deletion_runner_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.pentagon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cutoff_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.boundary_51' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.N.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.Q.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.Q.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.Z.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.Z.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.b.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.colors.congr_simp' does not depend on any axioms
+'CS.colors.eq_1' does not depend on any axioms
+'CS.edges.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.edges.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.m.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.moved.eq_1' does not depend on any axioms
+'CS.multi.eq_1' does not depend on any axioms
+'CS.part.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.score.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.score.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.sets.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.weight.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.weight.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Bracket.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Criteria.erase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Criteria.far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Criteria.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Criteria.move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Criteria.oddCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.Criteria.seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.b0.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.b1.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.blockOK.eq_1' depends on axioms: [propext]
+'Six.blockOK.eq_2' depends on axioms: [propext]
+'Six.blockOK.eq_def' depends on axioms: [propext]
+'Six.cut.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.cutN.eq_1' depends on axioms: [propext]
+'Six.cutU.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.detached.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.entryOK.eq_1' depends on axioms: [propext]
+'Six.excluded.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.f.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.f.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.fastFact.eq_1' does not depend on any axioms
+'Six.fastFact.eq_2' does not depend on any axioms
+'Six.fastFact.eq_def' does not depend on any axioms
+'Six.fastFact.match_1.congr_eq_1' does not depend on any axioms
+'Six.fastFact.match_1.congr_eq_2' does not depend on any axioms
+'Six.fiveOK.eq_1' depends on axioms: [propext]
+'Six.fullLossN.eq_1' does not depend on any axioms
+'Six.groups.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.groupsN.eq_1' does not depend on any axioms
+'Six.groupsN.eq_2' does not depend on any axioms
+'Six.groupsN.eq_def' does not depend on any axioms
+'Six.h0.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.h1.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.loss.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.loss.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.lossDecrease.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.lossN.eq_1' depends on axioms: [propext]
+'Six.lossRMS.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.momErr.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.momOne.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.momShift.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.momShift.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.momTwo.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.moveWins.eq_1' does not depend on any axioms
+'Six.numOne.eq_1' depends on axioms: [propext]
+'Six.numTwo.eq_1' depends on axioms: [propext]
+'Six.prizeOK.eq_1' depends on axioms: [propext]
+'Six.rootN.eq_1' does not depend on any axioms
+'Six.rowOK.eq_1' depends on axioms: [propext]
+'Six.rowOK.eq_2' depends on axioms: [propext]
+'Six.rowOK.eq_def' depends on axioms: [propext]
+'Six.rowOK.match_1.congr_eq_1' does not depend on any axioms
+'Six.rowOK.match_1.congr_eq_2' does not depend on any axioms
+'Six.sevenOK.eq_1' depends on axioms: [propext]
+'Six.sideOf.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.sumN.eq_1' depends on axioms: [propext]
+'Six.tableScale.eq_1' does not depend on any axioms
+'Six.u.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Six.u.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit passed for 269 public results.
+$ lake env lean -DwarningAsError=true checks/Alignment.lean
+'_private.checks.Alignment.0.Alignment.draft' depends on axioms: [propext, Classical.choice, Quot.sound]
+$ python3 -B checks/check_runner_up.py
+n=4: checked 41 triangle-free labelled graphs
+n=5: checked 388 triangle-free labelled graphs
+n=6: checked 5,789 triangle-free labelled graphs
+n=7: checked 133,501 triangle-free labelled graphs
+Checked through 50
+Checked through 100
+Checked through 150
+Checked through 200
+Checked through 250
+Checked through 300
+Checked through 350
+Checked through 400
+PASS for all 79797 (n,k) pairs from n=4 through 400
+Includes every reduction inequality needed in the finite range.
+$ python3 -B checks/cutoff_attack.py
+k=2, smallest lower bound at n=5, margin > 0.326816298598
+k=3, smallest lower bound at n=5, margin > 1.852524343826
+k=4, smallest lower bound at n=5, margin > 0.250196035697
+k=5, smallest lower bound at n=9, margin > 0.242493486658
+k=6, smallest lower bound at n=19, margin > 0.045475483735
+k=7, smallest lower bound at n=51, margin > 0.003684324984
+k=8, smallest lower bound at n=100000000000000000001, margin > 0.125000000000
+PASS. Verified strict separation for 14,017 odd-order candidate pairs.
+$ lake env lean --run checks/Intervals.lean
+PASS. Direct integer intervals lie inside all 21,054 Lean score bounds for 7,018 cases.
+$ lake env lean -DwarningAsError=true --run Replay.lean
+Module Connected.Basic
+Module Connected.Model
+Module Connected.Clone
+Module Connected.Balance
+Module Connected.Deletion
+Module Connected.Domination
+Module Connected.EdgeCube
+Module Connected.PartMoment
+Module Connected.Nonneg
+Module Connected.Correction
+Module Connected.Counts
+Module Connected.Shifted
+Module Connected.Moment
+Module Connected.SharpPairs
+Module Connected.Edge
+Module Connected.Iso
+Module Connected.Uniqueness
+Module Connected.Gap
+Module Six.Basic
+Module Six.MomSample
+Module Six.MomCenter
+Module Six.LossDefs
+Module Six.LossShape
+Module Six.MomValues
+Module Six.FiniteFormsDefs
+Module Six.FiniteFormsFastDefs
+Compiler-only recursion helper: Six.fastFact._unsafe_rec
+Compiler-only recursion helper: Six.groupsN._unsafe_rec
+Compiler-only recursion helper: Six.rootGuess._unsafe_rec
+Module Six.Envelope
+Module Six.FiniteFormsFast
+Module Six.Approx
+Module Six.FiniteForms
+Module Six.LossFastDefs
+Module Six.LossFamilies
+Module Six.Loss
+Module Six.LossFast
+Module Six.CertDefs
+Module Six.ReduceDefs
+Module Six.Criteria
+Module Six.TableDefs
+Compiler-only recursion helper: Six.rowOK._unsafe_rec
+Compiler-only recursion helper: Six.blockOK._unsafe_rec
+Module Six.Bounds
+Module Six.TableCheck
+Module Six.Table
+Module Six.BinBasic
+Module Six.BinRatio
+Module Six.BinGap
+Module Six.Bin
+Module Six.MomScale
+Module Six.Mom
+Module Six.LargeCore
+Module Six.LossBounds
+Module Six.Large
+Module Six.StructureIso
+Module Six.StructureStrict
+Module Six.Structure
+Module Six.ReduceNonbip
+Module Six.StructureSeven
+Module Connected.Whole
+Module Six.Reduce
+Module Six.ReduceCycle
+Module Six.ClassificationBase
+Module Six.ReduceFive
+Module Six.Classification
+Module Six.All
+Module Solution
+Project modules: 63. Distinct declarations: 1064.
+Replaying declarations in a fresh dependency environment...
+  OK  Six.mom_even_moved
+  OK  Six.momShift.eq_1
+  OK  Six.rowOK.eq_2
+  OK  Six.mom_odd_moved
+  OK  Six.cycle5_four
+  OK  Six.Centres.covers
+  OK  Six.cycle5_free
+  OK  CS.edge_degree_eq
+  OK  Six.fiveOK.eq_1
+  OK  Six.lossN_cut
+  OK  Six.bin_pascal
+  OK  Six.rowOK.eq_1
+  OK  Six.mom_scaled_upper
+  OK  CS.edge_turan_lower
+  OK  CS.weight.eq_1
+  OK  CS.sum_part
+  OK  Six.witnesses
+  OK  CS.balance_sum_capped
+  OK  CS.edge_z_two
+  OK  CS.Z.congr_simp
+  OK  Six.detached_equal_two
+  OK  Six.bip_four
+  OK  Six.red_turan_product
+  OK  Six.u_odd
+  OK  Six.excluded.eq_1
+  OK  Six.Criteria.oddCycle
+  OK  CS.split_sum
+  OK  Six.fastFact.match_1.congr_eq_2
+  OK  CS.deletion
+  OK  Six.Criteria.five
+  OK  Six.lossRMS.eq_1
+  OK  Six.loss_multi
+  OK  Six.loss.eq_1
+  OK  Six.sideOf.eq_1
+  OK  Six.b1.eq_1
+  OK  Six.J_lower
+  OK  Six.large_even_loss
+  OK  Six.gapEven_formula
+  OK  Six.fastFact.eq_1
+  OK  Six.Criteria.erase
+  OK  CS.colors_balanced
+  OK  Six.large_odd_id
+  OK  CS.edge_degree_sum
+  OK  Six.approx_cut
+  OK  Six.u_multi
+  OK  Six.detached.eq_1
+  OK  Six.momTwo.congr_simp
+  OK  Six.large_odd_loss
+  OK  Six.bin_P_odd
+  OK  Six.cutN.eq_1
+  OK  Six.reduction
+  OK  Six.mem_sideOf
+  OK  Six.fastFact.eq_2
+  OK  Six.Compared.of_iso
+  OK  CS.score.congr_simp
+  OK  Six.momErr_nonneg
+  OK  Six.red_turan_moment
+  OK  Six.nonbip_five
+  OK  Six.old_new_disjoint
+  OK  CS.score.eq_1
+  OK  Six.bin_step
+  OK  Six.Bracket.eq_1
+  OK  Six.sample_second
+  OK  Six.loss_new_lower
+  OK  Six.b0.eq_1
+  OK  CS.mem_sets_iff
+  OK  CS.N.eq_1
+  OK  Six.nonbip_Z
+  OK  Six.cut_centres
+  OK  Six.cut.eq_1
+  OK  Six.large_b1_le_b0
+  OK  Six.move_runner_up
+  OK  Six.bin_mph
+  OK  Six.cut_degree
+  OK  Six.blockOK.eq_def
+  OK  CS.edges_multi_two
+  OK  CS.lower_transfer
+  OK  CS.two_sum
+  OK  Six.momShift.congr_simp
+  OK  Six.nonbip_degree
+  OK  CS.upper_score
+  OK  Six.sevenOK.eq_1
+  OK  Six.boundary_51
+  OK  Six.rowOK.match_1.congr_eq_1
+  OK  CS.centred_le
+  OK  Six.subgraph_strict
+  OK  CS.edges_iso
+  OK  Six.cycle5_triple
+  OK  Six.tableScale.eq_1
+  OK  Six.J_upper
+  OK  CS.Z.eq_1
+  OK  Six.nonbip_loss
+  OK  Six.cutN_bounds
+  OK  Six.pentagon
+  OK  Six.bin_pos
+  OK  Six.nonbip_seven_small
+  OK  Six.momErr.congr_simp
+  OK  Six.mom_identity
+  OK  Six.large_criteria
+  OK  Six.side_disjoint
+  OK  CS.balance_sum
+  OK  CS.parts_two
+  OK  CS.multi_degree_sum
+  OK  Six.loss.congr_simp
+  OK  Six.mom_odd_deleted
+  OK  Six.bin_P_even
+  OK  Six.entryOK.eq_1
+  OK  Six.groupsN.eq_2
+  OK  CS.pair_drop
+  OK  Six.excluded_cut
+  OK  Six.no_common
+  OK  CS.m.eq_1
+  OK  CS.edge_z_bounded
+  OK  Six.gapOdd_formula
+  OK  Six.deletion_runner_up
+  OK  CS.balanced_sums
+  OK  CS.m_le
+  OK  Six.lossDecrease.eq_1
+  OK  Six.bin_nonneg
+  OK  Six.groupsN.eq_def
+  OK  CS.gap_two
+  OK  CS.sum_multi
+  OK  CS.shifted_correction
+  OK  CS.b.eq_1
+  OK  CS.unique_of_lower
+  OK  Six.rowOK.eq_def
+  OK  CS.edge_z_exists
+  OK  Six.fullN_bounds
+  OK  Six.loss_even
+  OK  CS.multi.eq_1
+  OK  Six.bin_P_low
+  OK  Six.bracket_cut
+  OK  Six.mem_detached
+  OK  CS.Q_two
+  OK  Six.cut_adj_iff
+  OK  CS.Q.eq_1
+  OK  Six.bracket_full
+  OK  Six.bin_next
+  OK  Six.sumN.eq_1
+  OK  Six.sample_moment
+  OK  Six.Criteria.far
+  OK  Six.finite_table
+  OK  CS.multi_degree_lower
+  OK  Six.excluded_multi
+  OK  CS.multi_Z_bound
+  OK  CS.colors.eq_1
+  OK  Six.card_sideOf
+  OK  Six.mem_excluded
+  OK  Six.loss_old_nonneg
+  OK  CS.joint_partition
+  OK  CS.gap_constant_pos
+  OK  CS.multi_degree
+  OK  CS.colors.congr_simp
+  OK  CS.Q.congr_simp
+  OK  Six.cycle5_pair
+  OK  Six.mom_multi
+  OK  Six.rowOK.match_1.congr_eq_2
+  OK  CS.choose_mul
+  OK  Six.moveWins.eq_1
+  OK  Six.momErr_bounds
+  OK  CS.moved.eq_1
+  OK  Six.detached_disjoint
+  OK  Six.loss_excluded
+  OK  Six.groupsN.eq_1
+  OK  Six.gapEven_lt
+  OK  Six.cycle5_five
+  OK  Six.Compared.of_lt
+  OK  Six.groupsN_bounds
+  OK  Six.same_cut_iso
+  OK  CS.edge_deficit_pos
+  OK  CS.cap_le
+  OK  CS.edges.congr_simp
+  OK  Six.bin_cancellation
+  OK  Six.prizeOK.eq_1
+  OK  CS.whole_moment
+  OK  CS.shifted_antitone
+  OK  CS.weight_multi_two
+  OK  Six.large_far
+  OK  Six.numTwo.eq_1
+  OK  Six.quickC_eq
+  OK  CS.turan_colors
+  OK  Six.candidates
+  OK  CS.phi_gap
+  OK  Six.f.congr_simp
+  OK  Six.u_move
+  OK  Six.loss_old_upper
+  OK  Six.cutU.eq_1
+  OK  Six.loss_cut
+  OK  CS.mem_sets_two
+  OK  CS.dominate
+  OK  CS.moved_sum
+  OK  Six.criteria
+  OK  Six.exists_parts
+  OK  Six.cycle5_not_turan
+  OK  CS.cap_multi_eq
+  OK  Six.f.eq_1
+  OK  Six.bin_zero
+  OK  Six.nonbip_seven
+  OK  Six.gapOdd_lt
+  OK  CS.correction
+  OK  Six.subgraph_compare
+  OK  Six.approx_multi
+  OK  Six.near_parts
+  OK  Six.blockOK.eq_1
+  OK  Six.multi_centres
+  OK  CS.Z_gap
+  OK  CS.score_multi_two
+  OK  Six.rootN.eq_1
+  OK  Six.fastFact.eq_def
+  OK  Six.envelope
+  OK  Six.bin_H_scale
+  OK  CS.sets.eq_1
+  OK  Six.f_of_iso
+  OK  Six.fullLossN.eq_1
+  OK  Six.cycle_case
+  OK  Six.bin_H_odd
+  OK  Six.first_place
+  OK  Six.u_even
+  OK  Six.large_even_compare
+  OK  CS.correction_antitone
+  OK  CS.labelled_gap
+  OK  Six.momOne.congr_simp
+  OK  Six.fastFact.match_1.congr_eq_1
+  OK  CS.degrees_balanced
+  OK  Six.lossN.eq_1
+  OK  CS.centred_identity
+  OK  Six.balanced_iso
+  OK  Six.outside_edge
+  OK  CS.part.eq_1
+  OK  Six.u.congr_simp
+  OK  Six.large_odd_compare
+  OK  Six.h1.eq_1
+  OK  Six.u_cut
+  OK  Six.cutoff_eight
+  OK  Six.groups.eq_1
+  OK  Six.mom_cut
+  OK  Six.mom_scaled_lower
+  OK  Six.blockOK.eq_2
+  OK  Six.u.eq_1
+  OK  CS.whole_score
+  OK  CS.gap_large
+  OK  CS.score_iso
+  OK  Six.general_case
+  OK  Six.table_criteria
+  OK  Six.red_moment_loss
+  OK  Six.rootN_bounds
+  OK  CS.edges.eq_1
+  OK  CS.upper_weight
+  OK  CS.whole_example
+  OK  CS.degree_cube_gap
+  OK  Six.cut_swap
+  OK  Six.Criteria.move
+  OK  Six.graph_alternatives
+  OK  CS.m_two
+  OK  Six.loss_new_upper
+  OK  CS.shifted_phi
+  OK  Six.Compared.of_step
+  OK  CS.clone_bound
+  OK  Six.momErr_uniform
+  OK  Six.numOne.eq_1
+  OK  Six.nonbip_deficit
+  OK  Six.bin_diag
+  OK  CS.weight.congr_simp
+  OK  Six.h0.eq_1
+  OK  CS.turan_nonneg
+  OK  Six.Criteria.seven
+  OK  Six.same_sizes_iso
+  OK  Six.loss_old_lower
+  OK  Six.lossN_full
+Kernel replay passed.
+All local checks passed. Run Comparator separately.

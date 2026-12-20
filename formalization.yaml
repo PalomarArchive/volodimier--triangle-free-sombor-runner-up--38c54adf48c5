@@ -1,0 +1,147 @@
+version: v0.4
+
+project:
+  name: Second place for connected Sombor sums on triangle-free graphs
+  description: >-
+    For n ≥ 4 and 2 ≤ k ≤ n consider every triangle-free simple graph on
+    n vertices. For each connected induced k-element subset, take the
+    square root of the sum of the squares of its degrees in the full
+    graph. Add the values over subsets. The unique winner up to isomorphism
+    is the balanced complete bipartite graph. Exclude all copies of it.
+    The unique runner-up up to isomorphism has part sizes floor(n/2)−1
+    and ceil(n/2)+1 with every cross edge for even n. For odd n this
+    construction gives second place below a threshold, while removing
+    one edge from the balanced graph wins second place from the threshold
+    onwards. The first deletion sizes are 5, 6, 7 and 8 for odd orders
+    5–9, 11–19, 21–51 and 53 or more. At n=5 and k=4 the five-cycle
+    takes second place instead.
+  authors:
+    - name: Volodymyr Osmuk
+      github: volodimier
+      orcid: "0009-0000-4026-2249"
+  responsible_maintainers:
+    - name: Volodymyr Osmuk
+      github: volodimier
+      orcid: "0009-0000-4026-2249"
+  license: MIT
+
+repository:
+  role: substantive-development
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C35, 05C07, 05C09]
+
+sources:
+  - title: Second place for connected Sombor sums on triangle-free graphs
+    authors:
+      - name: Volodymyr Osmuk
+        github: volodimier
+        orcid: "0009-0000-4026-2249"
+    type: original-proof
+    relationship: other
+    location: "README.md, Classification and Proof"
+    note: >-
+      AI-generated argument and formal proof developed under the
+      maintainer's direction. No publication priority is claimed.
+  - title: Sharp upper bound on the Sombor index of bipartite graphs with a given diameter
+    authors: [Zhen Wang, Fang Gao, Duoduo Zhao, Hechao Liu]
+    id: https://doi.org/10.1007/s12190-023-01955-8
+    type: paper
+    location: Abstract
+    relationship: background
+    note: >-
+      The abstract reports the second-largest ordinary Sombor index
+      among bipartite graphs. This overlaps with the pair case.
+
+related_formalizations:
+  - id: https://github.com/volodimier/connected-sombor-turan/tree/3c13c15bcb92b94d63bbbdac1577a802289aae2d
+    relationship: builds-on
+    note: >-
+      The Connected modules supply the score, gap theorem, degree
+      moments and comparison with the balanced Turán graph.
+  - id: https://github.com/volodimier/triplet-sombor-runner-up/tree/0689d3a7146ff948722d3d85725de0af35b86053
+    relationship: builds-on
+    note: >-
+      The previous project treats k=3 under general forbidden-clique
+      conditions. Its theorem is motivation and is not imported.
+
+status:
+  scope: >-
+    Seven completed statements. The independent specification contains
+    seven expected holes, excluded from the count. The solution and its
+    dependencies do not import the specification.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: [ChatGPT, OpenAI Codex]
+      framework: OpenAI ChatGPT and Codex
+      tool_setup: >-
+        Lean 4.37.0, Mathlib, Lake, kernel replay, Comparator and
+        Python. The finite proof uses kernel reduction of verified
+        integer bounds. The Python experiments are supplementary.
+      prompting_notes: >-
+        The maintainer asked for an adversarial test of the cutoff at
+        eight before formalizing the all-size classification.
+  notes: >-
+    Volodymyr Osmuk directed the project. OpenAI ChatGPT and Codex
+    generated the mathematical argument, Lean proofs, checks and text.
+
+fidelity:
+  divergences: >-
+    Vertices use Fin n and equality cases use graph isomorphisms.
+    The formal proof uses a common center in the second-moment estimates
+    and starts the analytic argument at order 120. It verifies all
+    smaller cases using integer intervals inside Lean. The preliminary
+    draft used a Taylor bound from order 401 and an external finite check.
+
+review:
+  status: agent-reviewed
+  reviewers: [OpenAI Codex]
+  notes: >-
+    Separate checks compare the direct definition of the score and
+    the ranges of the draft with the public statements. No human peer
+    review or independent publication priority assessment is claimed.
+
+alignment:
+  namespace: Six
+  statements:
+    - source: "Classification, first place"
+      lean: Six.first_place
+      module: Solution
+      status: proved
+      note: The balanced complete bipartite graph uniquely wins up to isomorphism.
+    - source: "Classification, feasibility"
+      lean: Six.witnesses
+      module: Solution
+      status: proved
+      note: Both constructions exist for every n ≥ 4 and are eligible.
+    - source: "Classification, moved vertex"
+      lean: Six.move_runner_up
+      module: Solution
+      status: proved
+      note: Covers all even orders and the specified odd cases outside the exception.
+    - source: "Classification, deleted edge"
+      lean: Six.deletion_runner_up
+      module: Solution
+      status: proved
+      note: Any deleted edge of the balanced graph works at the stated sizes.
+    - source: "Classification, pentagon"
+      lean: Six.pentagon
+      module: Solution
+      status: proved
+      note: The cycle on five vertices uniquely places second for k=4.
+    - source: "Classification, cutoff at eight"
+      lean: Six.cutoff_eight
+      module: Solution
+      status: proved
+      note: At odd orders from 53 the two strict comparisons reverse exactly at eight.
+    - source: "Classification, sharp starting order"
+      lean: Six.boundary_51
+      module: Solution
+      status: proved
+      note: At order 51 and size seven the deletion still beats the move.
