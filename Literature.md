@@ -58,6 +58,12 @@ The second inequality uses the equality case of Mantel’s theorem. The strict c
 
 For $k=n-1$ the corresponding expression is a sum of $\sqrt{M_1(G)-d_v^2}$ over vertices $v$ for which $G-v$ is connected. We included vertex-deletion and degree-moment searches because the full-set reduction does not decide this case.
 
+## Sources for the graph reduction
+
+- **Degree comparison (Section 3).** P. Erdős, [Turán Pál gráf tételéről](https://www.renyi.hu/~p_erdos/1971-27.pdf), *Mat. Lapok* 21 (1970), 249–251, pp. 249–250. In the triangle-free case, the neighbourhood of a maximum-degree vertex and its complement give a complete bipartite graph whose degrees dominate the original degrees vertex by vertex.
+- **Incidence counting and balancing (Sections 3–4).** Our earlier [Connected Sombor Turán paper](https://github.com/volodimier/connected-sombor-turan/blob/3c13c15bcb92b94d63bbbdac1577a802289aae2d/paper/main.pdf) uses that comparison on p. 2. Here inequality (2) specializes its inequality (3) on p. 3 to two parts with $L=(n/2)^2$. We follow the same steps of increasing degrees and then balancing the parts. The pair estimate also uses the sum of degree cubes as on p. 4.
+- **Nonbipartite edge bound (Section 5).** P. Erdős, [On a theorem of Rademacher–Turán](https://old.renyi.hu/~p_erdos/1962-09.pdf), *Illinois J. Math.* 6 (1962), 122–127, Lemma 1, p. 123. Erdős credits the bound to himself and Gallai and records an independent discovery by Andrásfai. We give a direct proof of $e(G)\le\lfloor(n-1)^2/4\rfloor+1$ for nonbipartite triangle-free graphs.
+
 ## Other formalizations checked
 
 - [meanpickle, Extremal.lean](https://github.com/meanpickle/triplet-sombor-conjecture-lean4/blob/b4ccdae491f592eee88c551c61a3f75f8bfd8fe9/lean_tso/TripletSombor/Extremal.lean) and [ZachL111, triplet Sombor](https://github.com/ZachL111/open-conjectures-public/tree/f7b342f99d6c98199e4edc6b79593b3ac55345f7/problems/graph-hunt-2/triplet-sombor) address the triplet maximum.

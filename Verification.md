@@ -2,7 +2,7 @@
 
 Local run on 20 December 2026 with Lean 4.37.0 and Mathlib v4.37.0. The conclusions concern the source files in [SHA256SUMS](SHA256SUMS). Palomar hosted verification and human peer review are separate from these local checks.
 
-The [paper](paper/main.pdf) and [literature record](Literature.md) accompany proof revision [`b066ea4d`](https://github.com/volodimier/triangle-free-sombor-runner-up/tree/b066ea4d0ab4b14fd3a32995aaa9a07372100d59). The paper update leaves the Lean files, verification scripts, dependency pins and Comparator configuration unchanged. We reran `python3 verify.py` on those sources. The build, axiom audit, alignment check, experiments and kernel replay passed. The separate Comparator report below comes from the proof revision. Section 10 of the paper maps the seven declarations to the theorem.
+The [paper](paper/main.pdf) and [literature record](Literature.md) accompany proof revision [`b066ea4d`](https://github.com/volodimier/triangle-free-sombor-runner-up/tree/b066ea4d0ab4b14fd3a32995aaa9a07372100d59). The paper update leaves the Lean files, verification scripts, dependency pins and Comparator configuration unchanged. We reran `python3 verify.py` on those sources. The build, axiom audit, alignment check, experiments and kernel replay passed. The table below records the original run. A [second environment](#standard-sandbox-review) subsequently passed the standard Comparator checks. Section 10 of the paper maps the seven declarations to the theorem.
 
 ## Formal results
 
@@ -36,3 +36,11 @@ Two runs with the default inner sandbox encountered host restrictions before any
 The [accepted run](verification/Comparator.json) used a separate workspace with pinned local dependencies and the project built from source. An outer bubblewrap sandbox provided a read-only source tree, writable Lake directory, isolated temporary and home directories and a seccomp filter blocking socket creation. The built-in sandbox was disabled inside that wrapper, so the report records `sandboxed: false`. These conditions differ from a fresh hosted run. The seven targets went through statement comparison and axiom checking, then Lean default, Lean paranoid, lean4lean, NanoDa, con-ron and con-leche. All six accepted.
 
 For reproducible checks on a supported host, use the commands in [README.md](README.md) with the standard sandbox. The local source review used the [Palomar submission tools](https://github.com/PalomarRegistry/PalomarSubmission/tree/376657d4d8127a301358b3f10bbcf535307ef954) for toolchain, import and metadata validation.
+
+## Standard sandbox review
+
+On 21 December 2026 Anthropic’s Claude reviewed revision [`63ca5012`](https://github.com/volodimier/triangle-free-sombor-runner-up/tree/63ca501278817166f57375f992f5c87b4a55f0ea). The reviewer ran `lake comparator --config comparator.json --paranoid` as an unprivileged user in a fresh clone. Comparator built the pinned dependencies inside its standard sandbox. The reviewer then removed the project build output and repeated the command with `--json`.
+
+The second run recorded `sandboxed: true` and `accepted`. We checked the JSON against [comparator.json](comparator.json). All seven statement comparisons, the axiom checks and all six kernel checks passed. The review archive retains the raw JSON with SHA-256 `5b52a8552207dc8bd7cd6750a12595fd9ef850ab6b0bce83e1f2109da797d237`. The [original outer-sandbox report](verification/Comparator.json) remains unchanged.
+
+After review we added source credits and the fixed-size limit in Section 8. The limit explains the cutoff and falls outside the seven formal statements. We reran `python3 verify.py` and the source checks on the unchanged proof inputs. The build, axiom audit, alignment checks, numerical tests, kernel replay and dependency checks passed. Both Comparator runs described in the review were local to the reviewer’s machine. Palomar handles hosted verification separately.

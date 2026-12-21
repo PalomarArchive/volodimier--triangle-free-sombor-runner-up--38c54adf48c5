@@ -69,7 +69,7 @@ Second place for connected Sombor sums\\on triangle-free graphs\par}
 {\sffamily\bfseries Volodymyr Osmuk}\enspace
 \href{https://orcid.org/0009-0000-4026-2249}{\small ORCID 0009-0000-4026-2249}\hfill
 {\small Revised 21 December 2026}\par
-{\small\color{rust}AI disclosure. The author directed the project. OpenAI ChatGPT and Codex generated the argument, formal proofs, computational checks and text. See \S10 for the verification scope.\par}
+{\small\color{rust}AI disclosure. The author directed the project. OpenAI ChatGPT and Codex generated the argument, formal proofs, computational checks and text. Claude reviewed an earlier revision. See \S\S10--11.\par}
 
 \lead{Abstract.}Among triangle-free graphs, the balanced complete bipartite graph maximizes the connected Sombor sum at every set size. We determine the unique second graph up to isomorphism. At every even order it is the next complete bipartite split. At odd orders from 53 it changes at size eight to the balanced graph minus one edge. The starting order is sharp. A five-cycle gives the only nonbipartite exception. The proof uses degree moments, an exact count of disconnected sets and finite inequalities checked in Lean~4.
 
@@ -139,7 +139,7 @@ Write $e=e(G)$, $t=ab-e$ and $Z(G)=\sum_v d_v^2$. The open neighbourhoods at the
 If $G$ is nonbipartite, the two neighbourhoods cannot cover $V(G)$, giving $Z(G)\le(n-1)e$. Also $4e^2\le nZ(G)$, hence $e\le\lfloor n^2/4\rfloor=ab$. Equality forces $G\cong T$. Indeed a nonbipartite graph has $e\le n(n-1)/4<ab$, and a bipartite graph needs both an optimal split and all cross edges to reach $ab$.
 
 \sh{A degree comparison}
-Choose a vertex of maximum degree $d$ and let $H$ be the complete bipartite graph between its open neighbourhood and the remaining vertices. Every degree in $H$ dominates the corresponding degree in $G$. On the neighbourhood this follows from independence. Off it every vertex has degree $d$ in $H$. This comparison does not require $G$ to be a subgraph of $H$.
+We use the triangle-free case of Erd\H{o}s's degree comparison [11, pp.~249--250], as in [8, p.~2]. Choose a vertex of maximum degree $d$ and let $H$ be the complete bipartite graph between its open neighbourhood and the remaining vertices. Every degree in $H$ dominates the corresponding degree in $G$. On the neighbourhood this follows from independence. Off it every vertex has degree $d$ in $H$. This comparison does not require $G$ to be a subgraph of $H$.
 
 \lead{Lemma 2.}For every graph in Theorem 1,
 \[
@@ -149,7 +149,7 @@ Choose a vertex of maximum degree $d$ and let $H$ be the complete bipartite grap
  (Z(T)-Z(G))/n-1/4 & k\ge3 .
  \end{cases}\tag{1}
 \]
-\lead{Proof for pairs.}Cauchy's inequality gives
+\lead{Proof for pairs.}We use the degree cubes of [8, p.~4]. Cauchy's inequality gives
 \[
  F_2(G)^2\le e\sum_v d_v^3
  \le e\,x(n^2-2x)\le e\,ab(a^2+b^2),\qquad x=d(n-d).
@@ -162,7 +162,7 @@ Here the middle factor comes from $H$ and $x(n^2-2x)$ increases on $[0,n^2/4]$. 
 The root mean square of $a,b$ is at least $D$, so $f(T)\ge ab/(n-1)$. This proves the first line.
 
 \sh{The incidence estimate for larger sets}
-Let $k\ge3$ and $\Phi(G)=\E[(R^2+D^2)I]$. Each vertex of a connected set must have a neighbour in it. Counting incidences of vertices with sets gives
+We specialize [8, p.~3, (3)] to two parts with $L=D^2$ in its notation. Let $k\ge3$ and $\Phi(G)=\E[(R^2+D^2)I]$. Each vertex of a connected set must have a neighbour in it. Counting incidences of vertices with sets gives
 \[
  kN\Phi(G)\le \ck{n-1}{k-1}\bigl(Z(G)+nD^2\bigr)-\sum_v g(d_v),
  \qquad g(q)=(q^2+D^2)\ck{n-1-q}{k-1}. \tag{2}
@@ -170,6 +170,7 @@ Let $k\ge3$ and $\Phi(G)=\E[(R^2+D^2)I]$. Each vertex of a connected set must ha
 The subtracted term counts sets in which the chosen vertex is isolated. Equality holds for complete bipartite graphs. We take binomial coefficients to be zero outside their natural range.
 
 \head{4}{Balancing the incidence estimate}
+We follow the two steps of [8, p.~3]. First increase the degrees using $H$, then balance its parts by discrete convexity.
 \lead{The function $g$ is nonincreasing.}Put $z=n-2-q$ for $0\le q\le n-2$. Pascal's identity gives
 \[
  g(q)-g(q+1)=(q^2+D^2)\ck z{k-2}-(2q+1)\ck z{k-1}.
@@ -209,7 +210,7 @@ Now $R^2+D^2=nR+(R-D)^2$. The error term $(R-D)^2 I$ is nonnegative on $G$ and a
  h_1=\begin{cases}4&n\ \text{even},\\6&n\ \text{odd}.\end{cases}
 \]
 
-\lead{Nonbipartite graphs.}For a maximum-degree vertex $v$, some edge $xy$ lies outside its neighbourhood, or the graph would be bipartite. Neither endpoint can be $v$. Each of the $d$ neighbours of $v$ meets at most one of $x,y$. The remaining $n-d-2$ vertices, including $v$, meet at most $d$ edges each. Thus $d\le n-3$ and
+\lead{Nonbipartite graphs.}We give a short proof of the edge bound of Erd\H{o}s and Gallai, independently found by Andr\'asfai [12, Lemma~1]. For a maximum-degree vertex $v$, some edge $xy$ lies outside its neighbourhood, or the graph would be bipartite. Neither endpoint can be $v$. Each of the $d$ neighbours of $v$ meets at most one of $x,y$. The remaining $n-d-2$ vertices, including $v$, meet at most $d$ edges each. Thus $d\le n-3$ and
 \[
  e\le d+1+(n-d-2)d\le\left\lfloor (n-1)^2/4\right\rfloor+1,
  \qquad t\ge h_0=a-1.
@@ -311,7 +312,7 @@ Check $k=3,4,5,6$ directly. Thereafter each summand decreases by successive rati
 \sh{Even orders}
 In $E$ an already disconnected set containing one affected endpoint loses at most $1/k$ in $R$ by the arithmetic mean bound. The total loss is at most $2\binom{m-1}{k-1}/k$. For $k\ge3$ the newly disconnected sets contain both endpoints and $k-2$ other vertices on one side. Their total weight is at least $2(m-1)\binom{m-1}{k-2}$, enough to offset the loss. At $k=2$ the missing pair alone contributes $m-1$. Thus $L_E\ge L_T$. In (5) the lower bound exceeds $c\Delta_L$ for $k=2$, for $k=3$ (use $c\Delta_L<0.026$), and for $k\ge4$. Hence $f(A)>f(E)$.
 
-\head{8}{The switch at eight}
+\head{8}{The switch at eight}\fontsize{11.05}{14.15}\selectfont
 Let $n=2m+1\ge121$ and set $J=nk(L_E-L_A)$. The sign of $nk(f(E)-f(A))=B-J$ depends on whether the disconnected sets offset the advantage in (6). Let $W$ be the sum of $R$ on sets newly disconnected by deleting the edge, evaluated in $E$. Let $O$ denote the total decrease of $R$ on sets already disconnected in $T$. Then
 \[
  J=kc(W-O-\Delta_L).
@@ -346,6 +347,12 @@ The bound at eight is below $1.895$, and at nine it is below $1.276$. Both summa
  \left(4-\frac2k-\frac{4(k-1)}{55k}-\eta_k\right)>2.43 .
 \]
 The six rational bounds have their minimum at seven. Hence $J>B$, completing the comparison at large orders.
+
+\lead{Why eight?}Fix $k\ge3$ and let $n$ tend to infinity through odd orders. By (4), $kr_A\to9/4$ and $kr_E\to1/4$, so $B\to2$. Also $H/P\to0$ and $cP\to k/2^{k-1}$. The bounds on $W$ and (8)--(9) give $(W-O-\Delta_L)/P\to4-2/k$. Thus
+\[
+ nk\bigl(f(E)-f(A)\bigr)\longrightarrow 2-\frac{k(2k-1)}{2^{k-2}}.
+\]
+The subtracted term decreases for $k\ge3$. The limit rises from $-27/32$ at seven to $1/8$ at eight. This explains the switch for fixed $k$. The uniform bounds above and the finite checks below establish the sharp starting order.
 
 
 \head{9}{The finite range and the sharp boundary}
@@ -418,10 +425,10 @@ The proof uses the \texttt{Connected} modules of [8]. See \proofref{Reduce} for 
 \sh{Scope of the checks}
 Run \texttt{lake exe cache get} and \texttt{python3 verify.py} in the repository with Lean 4.37.0. The local run audited 269 declarations and replayed 1,064 logical declarations from 63 modules. The supplementary Python experiments include enumeration of all 139,719 labelled triangle-free graphs on four to seven vertices. The Lean proof is independent of these experiments.
 
-The separate \repo{Verification.md}{verification record} documents acceptance by six Comparator checkers using an outer sandbox because the default sandbox was restricted on the host. This is a local check. The seven placeholders in \repo{Challenge.lean}{Challenge.lean} are specification targets. The solution imports none of them.
+The \href{https://github.com/volodimier/triangle-free-sombor-runner-up/blob/main/Verification.md}{verification record} distinguishes the original outer sandbox from the standard sandbox used in the AI review. All six Comparator checkers accepted both runs. The seven placeholders in \repo{Challenge.lean}{Challenge.lean} belong to the specification alone. The fixed-$k$ limit in \S8 explains the theorem and lies outside the seven Lean statements.
 
 \head{11}{References and project record}
-{\fontsize{11.15}{14.25}\selectfont\setlength{\parskip}{8pt}\emergencystretch=1.5em
+{\fontsize{11.15}{14.25}\selectfont\setlength{\parskip}{7pt}\emergencystretch=1.5em
 \refitem{1}{I.~Gutman. \href{https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_11-16.pdf}{Geometric approach to degree-based topological indices: Sombor indices}. \emph{MATCH Commun. Math. Comput. Chem.} \textbf{86} (2021), 11--16.}
 \refitem{2}{D.~Gerbner. On extremal values of some degree-based topological indices with a forbidden or a prescribed subgraph. \emph{Discrete Appl. Math.} \textbf{360} (2025), 459--466.
 \href{https://arxiv.org/abs/2402.13403}{Preprint}. \doi{10.1016/j.dam.2024.10.008}.}
@@ -433,9 +440,11 @@ The separate \repo{Verification.md}{verification record} documents acceptance by
 \refitem{8}{V.~Osmuk (project lead). \href{https://github.com/volodimier/connected-sombor-turan/tree/3c13c15bcb92b94d63bbbdac1577a802289aae2d}{A sharp Tur\'an bound for connected Sombor sums}. Lean project, 2026. Revision \texttt{3c13c15b}, \href{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-20-000112&version=1}{Palomar 2026-12-20-000112, version 1}.}
 \refitem{9}{M.~You and H.~Deng. On higher-order Sombor index. \emph{Commun. Comb. Optim.} \textbf{9} (2024), 579--594. \doi{10.22049/cco.2023.28658.1654}.}
 \refitem{10}{S.~Li and M.~Zhang. Sharp upper bounds for Zagreb indices of bipartite graphs with a given diameter. \emph{Appl. Math. Lett.} \textbf{24} (2011), 131--137. \doi{10.1016/j.aml.2010.08.032}.}
+\refitem{11}{P.~Erd\H{o}s. \href{https://www.renyi.hu/~p_erdos/1971-27.pdf}{Tur\'an P\'al gr\'af t\'etel\'er\H{o}l}. \emph{Mat. Lapok} \textbf{21} (1970), 249--251.}
+\refitem{12}{P.~Erd\H{o}s. \href{https://old.renyi.hu/~p_erdos/1962-09.pdf}{On a theorem of Rademacher--Tur\'an}. \emph{Illinois J. Math.} \textbf{6} (1962), 122--127.}
 }
 \sh{Authorship and AI disclosure}
-Volodymyr Osmuk initiated and directed the project. OpenAI ChatGPT and Codex generated the mathematics, Lean proofs, checks, literature search and manuscript. The automated checks establish the formal conclusions within the stated assumptions. They do not establish priority, certify the prose or constitute human peer review. References [5] and [6] use their assigned issue years. Their texts were available at the time of the search.
+Volodymyr Osmuk initiated and directed the project. OpenAI ChatGPT and Codex generated the mathematics, Lean proofs, checks, literature search and manuscript. Anthropic's Claude reviewed \href{https://github.com/volodimier/triangle-free-sombor-runner-up/tree/63ca501278817166f57375f992f5c87b4a55f0ea}{revision \texttt{63ca5012}} and suggested the fixed-$k$ limit added in \S8. The review predates these revisions. No human peer review or priority is claimed. References [5] and [6] use their assigned issue years. Their texts were available at the time of the search.
 
 \panel{\textbf{Proof revision.} \href{https://github.com/volodimier/triangle-free-sombor-runner-up/tree/b066ea4d0ab4b14fd3a32995aaa9a07372100d59}{\texttt{volodimier/triangle-free-sombor-runner-up}}\\
 \texttt{b066ea4d0ab4b14fd3a32995aaa9a07372100d59}\\

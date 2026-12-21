@@ -4,7 +4,8 @@ title: "Second place for connected Sombor sums on triangle-free graphs"
 message: >-
   Cite the revision you used. Volodymyr Osmuk directed this project.
   OpenAI ChatGPT and Codex generated the mathematics, Lean proofs and
-  exposition. See the README for the scope of the formal verification.
+  exposition. Anthropic’s Claude reviewed revision 63ca5012. See the
+  README for the scope of the formal verification.
 authors:
   - family-names: Osmuk
     given-names: Volodymyr

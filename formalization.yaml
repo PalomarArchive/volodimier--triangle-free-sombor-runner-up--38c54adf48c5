@@ -44,6 +44,20 @@ sources:
     note: >-
       AI-generated argument and formal proof developed under the
       maintainer's direction. No publication priority is claimed.
+  - title: Turán Pál gráf tételéről
+    authors: [Paul Erdős]
+    id: https://www.renyi.hu/~p_erdos/1971-27.pdf
+    type: paper
+    location: pp. 249–250
+    relationship: background
+    note: Section 3 uses the triangle-free case of the degree comparison.
+  - title: On a theorem of Rademacher–Turán
+    authors: [Paul Erdős]
+    id: https://old.renyi.hu/~p_erdos/1962-09.pdf
+    type: paper
+    location: Lemma 1, p. 123
+    relationship: background
+    note: Section 5 reproves the nonbipartite triangle-free edge bound.
   - title: Sharp upper bound on the Sombor index of bipartite graphs with a given diameter
     authors: [Zhen Wang, Fang Gao, Duoduo Zhao, Hechao Liu]
     id: https://doi.org/10.1007/s12190-023-01955-8
@@ -80,7 +94,8 @@ related_formalizations:
     relationship: builds-on
     note: >-
       The Connected modules supply the score, gap theorem, degree
-      moments and comparison with the balanced Turán graph.
+      moments and comparison with the balanced Turán graph. Sections 3–4
+      specialize the degree and incidence arguments on pp. 2–4 of that paper.
   - id: https://github.com/volodimier/triplet-sombor-runner-up/tree/0689d3a7146ff948722d3d85725de0af35b86053
     relationship: builds-on
     note: >-
@@ -118,17 +133,20 @@ fidelity:
     The formal proof uses a common center in the second-moment estimates
     and starts the analytic argument at order 120. It verifies all
     smaller cases using integer intervals inside Lean. The paper follows
-    these ranges. Its illustrative decimal intervals and historical
-    discussion are outside the seven formal statements.
+    these ranges. The fixed-size limit in Section 8, illustrative decimal
+    intervals and historical discussion are outside the seven formal statements.
 
 review:
   status: agent-reviewed
-  reviewers: [OpenAI Codex]
+  reviewers: [OpenAI Codex, Anthropic Claude]
   notes: >-
     Separate checks compare the direct definition of the score and
     the ranges of Theorem 1 with the public statements. Literature.md
-    records the search and its limitations. No human peer review or
-    publication priority is claimed.
+    records the search and its limitations. Claude reviewed revision
+    63ca501278817166f57375f992f5c87b4a55f0ea, ran Comparator in its
+    standard sandbox on all seven targets and suggested the fixed-size
+    limit added after review. No human peer review or publication
+    priority is claimed.
 
 alignment:
   namespace: Six

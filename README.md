@@ -2,7 +2,7 @@
 
 [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Literature and priority](Literature.md) · [Citation](CITATION.cff)
 
-[Volodymyr Osmuk](https://orcid.org/0009-0000-4026-2249) directed the project. OpenAI ChatGPT and Codex generated the mathematics, formal proofs, checks and paper.
+[Volodymyr Osmuk](https://orcid.org/0009-0000-4026-2249) directed the project. OpenAI ChatGPT and Codex generated the mathematics, formal proofs, checks and paper. Anthropic’s Claude [reviewed](Verification.md#standard-sandbox-review) revision [`63ca5012`](https://github.com/volodimier/triangle-free-sombor-runner-up/tree/63ca501278817166f57375f992f5c87b4a55f0ea) and suggested the fixed-size limit in Section 8.
 
 The balanced complete bipartite graph wins for every group size. The graph in second place can change. On five vertices, a star is second for pairs and triples, a pentagon for groups of four, and the balanced graph with one edge erased for groups of five.
 
@@ -52,7 +52,9 @@ The public statements in [Solution.lean](Solution.lean) use the raw score. The p
 
 ## Proof
 
-**Reduce the graph problem.** A bipartite nonwinner on a balanced split lies in a copy of $E$. A graph on the next split lies in a copy of $A$. Proper subgraphs of either candidate score strictly less. More uneven splits lose at least four edges at even orders and six at odd orders. For a nonbipartite triangle-free graph, take a vertex of maximum degree $d$. Its neighbourhood is independent and there is an edge outside that neighbourhood. Each neighbour can meet at most one endpoint of this edge. Counting the remaining vertices using the maximum degree gives $e(G)\le(n-1-d)d+1$. The [reduction](Six/Reduce.lean) converts the edge and degree bounds to score losses. The proofs at orders [four and five](Six/ReduceFive.lean) and [seven](Six/StructureSeven.lean) handle the small exceptions.
+Sections 3–4 of the paper use [Erdős’s degree comparison and the incidence estimate from our earlier work](Literature.md#sources-for-the-graph-reduction) to turn missing edges into score gaps.
+
+**Reduce the graph problem.** A bipartite nonwinner on a balanced split lies in a copy of $E$. A graph on the next split lies in a copy of $A$. Proper subgraphs of either candidate score strictly less. More uneven splits lose at least four edges at even orders and six at odd orders. For the [Erdős–Gallai bound](Literature.md#sources-for-the-graph-reduction) on a nonbipartite triangle-free graph, take a vertex of maximum degree $d$. Its neighbourhood is independent and there is an edge outside that neighbourhood. Each neighbour can meet at most one endpoint of this edge. Counting the remaining vertices using the maximum degree gives $e(G)\le(n-1-d)d+1$. The [reduction](Six/Reduce.lean) converts the edge and degree bounds to score losses. The proofs at orders [four and five](Six/ReduceFive.lean) and [seven](Six/StructureSeven.lean) handle the small exceptions.
 
 **Explain the switch.** Normalize the score by $\sqrt{k}\binom nk$. Let $U$ be the average root mean square of the degrees over all groups of size $k$. Let $L$ be the contribution of the disconnected groups to that same average, with the same denominator. The normalized score is $f=U-L$. At odd orders compare
 
@@ -62,6 +64,8 @@ B=nk(U_E-U_A),\quad J=nk(L_E-L_A).
 $$
 
 For odd $n\ge121$, [the moment bounds](Six/Mom.lean) give $1.91<B<2.34$. The [disconnected-set counts](Six/Loss.lean) and [binomial estimates](Six/Bin.lean) give $J>2.43$ through seven and $J<1.895$ from eight. The sign is therefore strict in both directions. The proof uses the common center $n/2$ and the exact first and second moments of sampling without replacement. [Large.lean](Six/Large.lean) also proves the even case from 120.
+
+**Why eight?** For fixed $k\ge3$ as odd $n$ tends to infinity, Section 8 gives $nk(f(E)-f(A))\to 2-k(2k-1)/2^{k-2}$. The limit is $-27/32$ at seven and $1/8$ at eight. This explains the switch. The uniform estimates and finite checks establish exactly when it occurs. The limit itself lies outside the seven Lean statements.
 
 **Check all smaller orders.** For $4\le n<120$ the Lean kernel verifies all 7,018 admissible pairs $(n,k)$. [Integer bounds](Six/Envelope.lean) based on the same moments usually suffice. [Direct sums](Six/FiniteForms.lean) handle the close cases. Integer square root estimates are certified by squaring, so the proof has no convergence or floating-point assumption. The [finite table](Six/TableCheck.lean) uses kernel reduction. [All.lean](Six/All.lean) joins the two ranges. The classification does not depend on running Python.
 
@@ -80,7 +84,7 @@ On a supported Linux host with bubblewrap, run Comparator in a fresh checkout.
 lake comparator --config comparator.json --paranoid
 ```
 
-The seven expected specification warnings belong to [Challenge.lean](Challenge.lean) alone. The solution imports no part of it. See [Verification.md](Verification.md) for the local sandbox limitation and the recorded results.
+The seven expected specification warnings belong to [Challenge.lean](Challenge.lean) alone. The solution imports no part of it. See [Verification.md](Verification.md) for the original local run and the subsequent successful review with Comparator’s standard sandbox.
 
 ### Build the paper
 
