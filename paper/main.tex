@@ -14,7 +14,7 @@
 \newcommand{\captext}[1]{{\sffamily\bfseries\fontsize{9}{11}\selectfont #1}}
 \fancyhead[L]{\color{teal}\captext{EXTREMAL GRAPH THEORY\enspace / \enspace RESEARCH NOTE}}
 \fancyhead[R]{\color{muted}\captext{CONNECTED SOMBOR SUMS}}
-\fancyfoot[L]{\color{muted}\sffamily\footnotesize 20 December 2026\enspace / \enspace Volodymyr Osmuk\enspace / \enspace Lean 4.37.0}
+\fancyfoot[L]{\color{muted}\sffamily\footnotesize 21 December 2026\enspace / \enspace Volodymyr Osmuk\enspace / \enspace Lean 4.37.0}
 \fancyfoot[R]{\color{teal}\captext{\thepage}}
 \renewcommand{\headrule}{\color{linecol}\hrule width\headwidth height0.55pt}
 \renewcommand{\footrule}{\color{linecol}\hrule width\headwidth height0.55pt\vskip5pt}
@@ -68,7 +68,7 @@
 Second place for connected Sombor sums\\on triangle-free graphs\par}
 {\sffamily\bfseries Volodymyr Osmuk}\enspace
 \href{https://orcid.org/0009-0000-4026-2249}{\small ORCID 0009-0000-4026-2249}\hfill
-{\small 20 December 2026}\par
+{\small Revised 21 December 2026}\par
 {\small\color{rust}AI disclosure. The author directed the project. OpenAI ChatGPT and Codex generated the argument, formal proofs, computational checks and text. See \S10 for the verification scope.\par}
 
 \lead{Abstract.}Among triangle-free graphs, the balanced complete bipartite graph maximizes the connected Sombor sum at every set size. We determine the unique second graph up to isomorphism. At every even order it is the next complete bipartite split. At odd orders from 53 it changes at size eight to the balanced graph minus one edge. The starting order is sharp. A five-cycle gives the only nonbipartite exception. The proof uses degree moments, an exact count of disconnected sets and finite inequalities checked in Lean~4.
@@ -107,7 +107,7 @@ Odd $n\ge53$ & $k\le7$ & $k\ge8$\\
 At order five, each of the five ways to omit one vertex of $C_5$ leaves a path on four vertices. Every retained vertex has degree two in the original cycle. Thus $F_4(C_5)=20$. The star has four connected four-sets, each containing the centre, so $F_4(A)=4\sqrt{19}$. The square with a leaf has just four connected four-sets and scores $\sqrt{21}+3\sqrt{18}$.
 
 \sh{Earlier results and the scope of the theorem}
-\lead{Pairs.}At $k=2$ the connected sets are edges, giving Gutman's Sombor index [1]. Gerbner's Theorem 1.5 [2] treats triangle-free maxima for a class of degree indices. Wang, Gao, Zhao and Liu [3] explicitly report a second-largest Sombor result on bipartite graphs in their abstract. We could not check their precise theorem statement. Ba\v si\'c and coauthors [4, Corollary 3.2] give the diameter-three bipartite maximizer. Their four consecutive layers, complete between successive layers, give exactly $E$.
+\lead{Pairs.}At $k=2$ the connected sets are edges, giving Gutman's Sombor index [1]. Gerbner's Theorem 1.5 [2] treats triangle-free maxima for a class of degree indices. For connected bipartite graphs of order $n\ge4$, Wang, Gao, Zhao and Liu [3, Theorem 3(iii), pp.~42--44] give $F_2(A)$ and $F_2(E)$ as the second and third largest values, respectively. Their complete split has sizes $a-1,b+1$. Their graph $G^{1,1}_{n,3}$ has consecutive layers of sizes $1,a-1,b-1,1$ with all edges between successive layers. Only the edge between the outer vertices is missing across the bipartition, so this graph is $E$. Ba\v si\'c and coauthors [4, Corollary 3.2] also identify $E$ as the diameter-three bipartite maximizer. Theorem~1 treats second place among all triangle-free graphs, including disconnected ones, as $k$ varies.
 
 \lead{Triples.}Sultan, Shaveisi and Edalatzadeh [5, Definition 1] define the triplet sum. Ding, Zuo and Jahanbani [6, Conjecture 2] ask about the maximum for connected triangle-free graphs. Our earlier runner-up theorem [7] covers $k=3$ here as part of a result with more general forbidden cliques. The connected-set maximum and quantitative estimates in [8] provide the basis of the graph reduction below.
 
@@ -425,7 +425,7 @@ The separate \repo{Verification.md}{verification record} documents acceptance by
 \refitem{1}{I.~Gutman. \href{https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_11-16.pdf}{Geometric approach to degree-based topological indices: Sombor indices}. \emph{MATCH Commun. Math. Comput. Chem.} \textbf{86} (2021), 11--16.}
 \refitem{2}{D.~Gerbner. On extremal values of some degree-based topological indices with a forbidden or a prescribed subgraph. \emph{Discrete Appl. Math.} \textbf{360} (2025), 459--466.
 \href{https://arxiv.org/abs/2402.13403}{Preprint}. \doi{10.1016/j.dam.2024.10.008}.}
-\refitem{3}{Z.~Wang, F.~Gao, D.~Zhao and H.~Liu. Sharp upper bound on the Sombor index of bipartite graphs with a given diameter. \emph{J. Appl. Math. Comput.} \textbf{70} (2024), 27--46. Abstract consulted. \doi{10.1007/s12190-023-01955-8}.}
+\refitem{3}{Z.~Wang, F.~Gao, D.~Zhao and H.~Liu. Sharp upper bound on the Sombor index of bipartite graphs with a given diameter. \emph{J. Appl. Math. Comput.} \textbf{70} (2024), 27--46. \doi{10.1007/s12190-023-01955-8}.}
 \refitem{4}{M.~Ba\v si\'c, I.~M.~Jovanovi\'c, M.~Sepehr and N.~Jafari Rad. On extremal Sombor index of bipartite graphs with given order and diameter. \emph{Filomat} \textbf{40} (2026), 1513--1539. \doi{10.2298/FIL2604513B}.}
 \refitem{5}{M.~A.~Sultan, F.~Shaveisi and B.~Edalatzadeh. Triplet Sombor index of graphs. \emph{MATCH Commun. Math. Comput. Chem.} \textbf{97} (2027), 1263--1280. \doi{10.46793/match.97-3.18026}.}
 \refitem{6}{X.~Ding, X.~Zuo and A.~Jahanbani. On the triplet Sombor index: corrections and extremal results. \emph{MATCH Commun. Math. Comput. Chem.} \textbf{98} (2027), 457--476. \doi{10.46793/match.98-1.46726}.}

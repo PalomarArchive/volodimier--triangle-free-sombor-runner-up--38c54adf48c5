@@ -1,8 +1,8 @@
 # Literature and priority record
 
-Search completed on 20 December 2026 for [Theorem 1](paper/main.pdf) and the [seven formal statements](Solution.lean). OpenAI ChatGPT and Codex conducted the search under Volodymyr Osmuk’s direction.
+The search for [Theorem 1](paper/main.pdf) and the [seven formal statements](Solution.lean) took place on 20 December 2026. We checked the full text of Wang et al. on 21 December 2026. OpenAI ChatGPT and Codex conducted the search under Volodymyr Osmuk’s direction.
 
-**Finding.** We found no earlier source giving the complete second-place table for every connected set size on triangle-free graphs, the switch at eight with sharp starting order 53, or a matching formalization. Priority remains unconfirmed. Parts of the table have substantial precedents. In particular, the endpoint at the full vertex set follows from a published bipartite theorem and a short bound. We make no claim to be first.
+**Finding.** We found no earlier source giving the complete second-place table for every connected set size on triangle-free graphs, the switch at eight with sharp starting order 53, or a matching formalization. Priority remains unconfirmed. Wang et al. already give the same runner-up value for $k=2$ on connected bipartite graphs. The endpoint at the full vertex set follows from a published bipartite theorem and a short bound. We make no claim to be first.
 
 ## What counts as a match
 
@@ -14,7 +14,7 @@ We checked results that could imply an individual row, even when they used diffe
 
 | Scope | Evidence and extent of overlap |
 | --- | --- |
-| Pairs, $k=2$ | The statistic is the ordinary Sombor index. Wang et al. explicitly report second place among bipartite graphs. We could verify only the abstract. Bašić et al. give the deletion graph as the unique maximizer at diameter three. |
+| Pairs, $k=2$ | Wang et al., Theorem 3(iii), give $F_2(A)$ in second place and $F_2(E)$ in third for connected bipartite graphs with $n\ge4$. Our runner-up agrees on this class and remains unique up to isomorphism among all triangle-free graphs. |
 | Triples, $k=3$ | Our earlier [triplet result](https://github.com/volodimier/triplet-sombor-runner-up/blob/0689d3a7146ff948722d3d85725de0af35b86053/RunnerUp/Bipartite.lean) gives $A$ for every $n\ge4$. The new proof does not import it. |
 | Full set, $k=n$ | Li and Zhang, Theorem 3.3, give precisely $A$ for even orders and $E$ for odd orders for the first Zagreb index on bipartite graphs. We read the original theorem and proof. The extension to the triangle-free setting is elementary, as shown below. |
 | All sizes, first place | Our [connected Sombor project](https://github.com/volodimier/connected-sombor-turan/tree/3c13c15bcb92b94d63bbbdac1577a802289aae2d) gives the maximum, a score gap and stability. This repository reuses its [Connected modules](Connected/) under MIT. The [Palomar entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-20-000112&version=1) belongs to that earlier work. |
@@ -24,8 +24,17 @@ We checked results that could imply an individual row, even when they used diffe
 
 - I. Gutman, [Geometric approach to degree-based topological indices: Sombor indices](https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_11-16.pdf), *MATCH* 86 (2021), 11–16. Each connected pair is an edge.
 - D. Gerbner, [On extremal values of some degree-based topological indices with a forbidden or a prescribed subgraph](https://doi.org/10.1016/j.dam.2024.10.008), *Discrete Applied Mathematics* 360 (2025), 459–466. [Preprint, Theorem 1.5 and proof](https://arxiv.org/pdf/2402.13403). The triangle-free maximum and stability argument for monotone degree indices provides a useful comparison with a complete bipartite graph.
-- Z. Wang, F. Gao, D. Zhao and H. Liu, [Sharp upper bound on the Sombor index of bipartite graphs with a given diameter](https://doi.org/10.1007/s12190-023-01955-8), *Journal of Applied Mathematics and Computing* 70 (2024), 27–46. The [publisher abstract](https://link.springer.com/article/10.1007/s12190-023-01955-8) also describes rankings across diameters, including second place. The statement, order restrictions and equality clause were inaccessible. We do not attribute any particular formula or uniqueness claim to this source.
+- Z. Wang, F. Gao, D. Zhao and H. Liu, [Sharp upper bound on the Sombor index of bipartite graphs with a given diameter](https://doi.org/10.1007/s12190-023-01955-8), *Journal of Applied Mathematics and Computing* 70 (2024), 27–46. Published online 11 December 2023. Theorem 3(iii) is on p. 42, with the proof on pp. 42–44. Section 1 (p. 28) assumes simple connected graphs. Theorem 3 ranks the ordinary Sombor values across diameters.
 - M. Bašić, I. M. Jovanović, M. Sepehr and N. Jafari Rad, [On extremal Sombor index of bipartite graphs with given order and diameter](https://doi.org/10.2298/FIL2604513B), *Filomat* 40 (2026), 1513–1539. See [Lemma 2.3 and Corollary 3.2, p. 1520](https://www.pmf.ni.ac.rs/filomat-content/2026/40-4/40-4-23-175.pdf#page=8). With complete adjacency between consecutive layers of sizes $1,b-1,a-1,1$, the two parity classes have sizes $a,b$ and only the edge between the outer vertices is absent. The diameter restriction matters.
+
+#### Identifying the two graphs in Theorem 3(iii)
+
+At $k=2$ a connected set is an edge, so $F_2$ equals the ordinary Sombor index. For every $n\ge4$, Wang et al. give the following values.
+
+- **Second.** The part sizes are $\lfloor(n-2)/2\rfloor=a-1$ and $\lceil(n+2)/2\rceil=b+1$. This gives $F_2(A)$.
+- **Third.** Their $G^{1,1}_{n,3}$ has consecutive layers of sizes $1,a-1,b-1,1$ (Lemma 4 on p. 30 and the construction before Theorem 1 on p. 36). Combining alternate layers gives parts of sizes $a,b$ up to order. Each consecutive pair of layers is completely joined. The two outer vertices form the only missing cross edge, giving $F_2(E)$.
+
+Their theorem states the values. The proof uses strict comparisons between complete bipartite splits and the best value at diameter at least three. In our project, the Lean statement for second place explicitly characterizes equality by isomorphism. It allows disconnected competitors and nonbipartite triangle-free graphs. Our seven statements concern first and second place and the switch between the candidates. The third-place ranking above is attributed to Wang et al. Their theorem concerns pairs only and does not determine when $E$ overtakes $A$ at larger set sizes.
 
 ### Triples and other uses of “higher order”
 
@@ -64,4 +73,4 @@ We searched scholarly and general web results, publisher sites and PDFs, arXiv f
 - “sum of squares of degrees”, “first Zagreb index”, “degree moments”, “vertex deletion”, “second extremal”, and Chinese terms for bipartite graphs, diameter and second-largest Sombor index
 - author names, titles, DOIs, theorem numbers, Lean identifiers and variants of “Sombor” with “formalization”, “triangle-free” or “runner-up”.
 
-The live Palomar search endpoint was inaccessible. Indexed repositories and web results give partial coverage. A subscription barrier prevented checking the complete Wang et al. theorem. Unindexed work, other terminology, very recent results and private formalizations may be missing. A future review should check the original Wang et al. statement and search again before making any claim about priority.
+The live Palomar search endpoint was inaccessible. Indexed repositories and web results give partial coverage. Unindexed work, other terminology, very recent results and private formalizations may be missing. Repeat the search before making any claim about priority.

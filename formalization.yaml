@@ -48,11 +48,14 @@ sources:
     authors: [Zhen Wang, Fang Gao, Duoduo Zhao, Hechao Liu]
     id: https://doi.org/10.1007/s12190-023-01955-8
     type: paper
-    location: Abstract
+    location: Theorem 3(iii), pp. 42–44
     relationship: background
     note: >-
-      The abstract reports the second-largest ordinary Sombor index
-      among bipartite graphs. This overlaps with the pair case.
+      For connected bipartite graphs of order n ≥ 4, the second and
+      third largest ordinary Sombor values are attained by the moved
+      split and the balanced graph minus one edge, respectively.
+      The k=2 runner-up here agrees on that class and covers all
+      triangle-free graphs. The third-place ranking is background.
   - title: Sharp upper bounds for Zagreb indices of bipartite graphs with a given diameter
     authors: [Shuchao Li, Minjie Zhang]
     id: https://doi.org/10.1016/j.aml.2010.08.032
