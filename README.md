@@ -78,13 +78,15 @@ lake exe cache get
 python3 verify.py
 ```
 
+The script checks module headers throughout the source tree, including the standalone programs in [checks/](checks/). It then builds the project, audits the proofs, runs the finite tests and replays the declarations. See the [module check](Verification.md#module-check) for the scope of the Palomar preparation test.
+
 On a supported Linux host with bubblewrap, run Comparator in a fresh checkout.
 
 ```sh
 lake comparator --config comparator.json --paranoid
 ```
 
-The seven expected specification warnings belong to [Challenge.lean](Challenge.lean) alone. The solution imports no part of it. See [Verification.md](Verification.md) for the original local run and the subsequent successful review with Comparator’s standard sandbox.
+The seven expected specification warnings belong to [Challenge.lean](Challenge.lean) alone. The solution imports no part of it. See [Verification.md](Verification.md) for the latest local run and the earlier review with Comparator’s standard sandbox.
 
 ### Build the paper
 

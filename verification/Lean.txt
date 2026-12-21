@@ -1,11 +1,13 @@
-Also auditing 78 projections and generated equations.
-Checked 63 proof modules, 191 public results and 7 targets.
 $ lean --version
 Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+$ lean --deps-json Audit.lean Challenge.lean Replay.lean Solution.lean Connected/Balance.lean Connected/Basic.lean Connected/Clone.lean Connected/Correction.lean Connected/Counts.lean Connected/Deletion.lean Connected/Domination.lean Connected/Edge.lean Connected/EdgeCube.lean Connected/Gap.lean Connected/Iso.lean Connected/Model.lean Connected/Moment.lean Connected/Nonneg.lean Connected/PartMoment.lean Connected/SharpPairs.lean Connected/Shifted.lean Connected/Uniqueness.lean Connected/Whole.lean Six/All.lean Six/Approx.lean Six/Basic.lean Six/Bin.lean Six/BinBasic.lean Six/BinGap.lean Six/BinRatio.lean Six/Bounds.lean Six/CertDefs.lean Six/Classification.lean Six/ClassificationBase.lean Six/Criteria.lean Six/Envelope.lean Six/FiniteForms.lean Six/FiniteFormsDefs.lean Six/FiniteFormsFast.lean Six/FiniteFormsFastDefs.lean Six/Large.lean Six/LargeCore.lean Six/Loss.lean Six/LossBounds.lean Six/LossDefs.lean Six/LossFamilies.lean Six/LossFast.lean Six/LossFastDefs.lean Six/LossShape.lean Six/Mom.lean Six/MomCenter.lean Six/MomSample.lean Six/MomScale.lean Six/MomValues.lean Six/Reduce.lean Six/ReduceCycle.lean Six/ReduceDefs.lean Six/ReduceFive.lean Six/ReduceNonbip.lean Six/Structure.lean Six/StructureIso.lean Six/StructureSeven.lean Six/StructureStrict.lean Six/Table.lean Six/TableCheck.lean Six/TableDefs.lean checks/Alignment.lean checks/Intervals.lean
+Checked module headers in 68 Lean files.
+Also auditing 78 projections and generated equations.
+Checked 63 proof modules, 191 public results and 7 targets.
 $ lake build
 Build completed successfully (3531 jobs).
 $ lake build Challenge
-⚠ [3387/3389] Replayed Challenge
+⚠ [3387/3389] Built Challenge (781ms)
 warning: Challenge.lean:69:8: declaration uses `sorry`
 warning: Challenge.lean:75:8: declaration uses `sorry`
 warning: Challenge.lean:82:8: declaration uses `sorry`
@@ -369,7 +371,7 @@ k=6, smallest lower bound at n=19, margin > 0.045475483735
 k=7, smallest lower bound at n=51, margin > 0.003684324984
 k=8, smallest lower bound at n=100000000000000000001, margin > 0.125000000000
 PASS. Verified strict separation for 14,017 odd-order candidate pairs.
-$ lake env lean --run checks/Intervals.lean
+$ lake env lean -DwarningAsError=true --run checks/Intervals.lean
 PASS. Direct integer intervals lie inside all 21,054 Lean score bounds for 7,018 cases.
 $ lake env lean -DwarningAsError=true --run Replay.lean
 Module Connected.Basic

@@ -9,12 +9,17 @@ aesop ca855b22e68cfea2e5c1c10cc7df40ed293e1cc2
 Qq 18f91fdfbd847b5caa9f53cab0431d61a070bb7e
 batteries 18769424d1fbdc9c879be31a1c59d2f3aa5622b1
 Cli 34f029c3662d55f9d83b8231c636030769aaa555
-Lean module headers checked: 66
+Lean module headers checked: 68
 Direct specification imports: Mathlib.Analysis.Real.Sqrt, Mathlib.Combinatorics.SimpleGraph.Acyclic, Mathlib.Combinatorics.SimpleGraph.CycleGraph, Mathlib.Combinatorics.SimpleGraph.Extremal.Turan
 No challenge import by proof or test modules. No dependency shadows the project roots.
 Transitive specification dependencies: 3429
 Modules per source root: {'LeanSearchClient': 4, 'Qq': 14, 'aesop': 132, 'batteries': 74, 'importGraph': 42, 'lean': 1748, 'mathlib': 1389, 'plausible': 13, 'proofwidgets': 13}
 All 1681 non-toolchain sources in the specification closure match their pinned Git blobs.
+PalomarSubmission 3b141ab0924673aa660985e7c1b3ac51442e5663
+inspect_lean_sources: 68 files, zero issues. The old checkout failed on checks/Intervals.lean.
+The new verify.py rejected that same missing header before the repair.
+Interval output before and after the repair: 7,018 rows, identical bytes.
+Interval output SHA-256: 279b52087e82d051bee52544bfb3d22e555aed4ac26069cf92415ad6ec11ee73
 Metadata validation, seven theorem mappings and citation title passed.
 79 verification inputs match the verification directory.
 All 19 reused modules match the pinned Connected source.

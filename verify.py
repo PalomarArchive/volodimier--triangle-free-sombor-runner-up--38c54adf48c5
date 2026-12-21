@@ -3,6 +3,7 @@
 Use Python 3.10+ with assertions enabled. Comparator is a separate check.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -25,6 +26,26 @@ def run(*cmd, quiet=False):
         print(proc.stdout, end="", flush=True)
     proc.check_returncode()
     return proc.stdout
+
+
+def check_module_headers():
+    """Palomar checks the whole source tree, including standalone test programs."""
+    sources = []
+    for directory, dirs, names in os.walk(ROOT):
+        dirs[:] = sorted(d for d in dirs if d not in {".git", ".lake"})
+        for name in sorted(names):
+            if name.endswith(".lean") and name != "lakefile.lean":
+                path = Path(directory) / name
+                require(not path.is_symlink(), f"Unexpected Lean symlink: {path}")
+                sources.append(str(path.relative_to(ROOT)))
+
+    # Let Lean distinguish a real header from comments or a later token.
+    entries = json.loads(run("lean", "--deps-json", *sources, quiet=True))["imports"]
+    require(len(entries) == len(sources), "Incomplete Lean header report")
+    for path, entry in zip(sources, entries):
+        require(not entry.get("errors"), f"{path}: {entry.get('errors')}")
+        require(entry["result"]["isModule"], f"{path}: missing module header")
+    print(f"Checked module headers in {len(sources)} Lean files.")
 
 
 def preflight():
@@ -55,7 +76,6 @@ def preflight():
     sources = [*ROOT.glob("*.lean"), *ROOT.glob("Six/*.lean"), *ROOT.glob("Connected/*.lean")]
     for path in sorted(sources):
         text = path.read_text()
-        require(re.search(r"^module$", text, re.M), f"Missing module header in {path.name}")
         if path.name == "Challenge.lean":
             continue
         require(not re.search(r"\b(sorry|sorryAx|admit|native_decide|axiom|unsafe|implemented_by)\b", text),
@@ -106,7 +126,8 @@ def compare(log, *cmd):
 def finite_tests():
     compare("counts.log", sys.executable, "-B", "checks/check_runner_up.py")
     compare("cutoff_attack.log", sys.executable, "-B", "checks/cutoff_attack.py")
-    data = run("lake", "env", "lean", "--run", "checks/Intervals.lean", quiet=True)
+    data = run("lake", "env", "lean", "-DwarningAsError=true", "--run",
+               "checks/Intervals.lean", quiet=True)
     t = subprocess.run([sys.executable, "-B", "checks/intervals.py"], cwd=ROOT,
                        input=data, text=True, capture_output=True)
     require(t.returncode == 0 and t.stdout == (ROOT / "checks/intervals.log").read_text(),
@@ -115,8 +136,9 @@ def finite_tests():
 
 
 if __name__ == "__main__":
-    modules, public = preflight()
     require("version 4.37.0," in run("lean", "--version"), "Use the pinned Lean toolchain")
+    check_module_headers()
+    modules, public = preflight()
     run("lake", "build")
     run("lake", "build", "Challenge")  # Intentional placeholders in the specification only.
     audit(public)
