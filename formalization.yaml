@@ -6,8 +6,10 @@ project:
     For n ≥ 4 and 2 ≤ k ≤ n consider every triangle-free simple graph on
     n vertices. For each connected induced k-element subset, take the
     square root of the sum of the squares of its degrees in the full
-    graph. Add the values over subsets. The unique winner up to isomorphism
-    is the balanced complete bipartite graph. Exclude all copies of it.
+    graph. Add the values over subsets. The earlier Connected Sombor
+    Turán theorem gives the balanced complete bipartite graph as the
+    unique winner up to isomorphism. We classify second place at every
+    set size after excluding all copies of that graph.
     The unique runner-up up to isomorphism has part sizes floor(n/2)−1
     and ceil(n/2)+1 with every cross edge for even n. For odd n this
     construction gives second place below a threshold, while removing
@@ -33,17 +35,39 @@ classification:
   msc2020: [05C35, 05C07, 05C09]
 
 sources:
-  - title: Second place for connected Sombor sums on triangle-free graphs
+  - title: A sharp Turán bound for connected Sombor sums
     authors:
       - name: Volodymyr Osmuk
         github: volodimier
         orcid: "0009-0000-4026-2249"
-    type: original-proof
-    relationship: other
-    location: "paper/main.pdf, Theorem 1 and Sections 3–10, and README.md, Classification"
+    type: paper
+    id: https://github.com/volodimier/connected-sombor-turan/blob/3c13c15bcb92b94d63bbbdac1577a802289aae2d/paper/main.pdf
+    location: >-
+      Theorem on p. 1, maximum and equality case, with proof on pp. 2–4.
+      See also Solution.lean, CS.maximum, and PALOMAR-2026-12-20-000112 v1.
+    relationship: adapts
     note: >-
-      AI-generated argument and formal proof developed under the
-      maintainer's direction. No publication priority is claimed.
+      First place for all set sizes was established in Connected Sombor
+      Turán. Six.first_place specializes the maximum and equality case
+      to r=2, n ≥ 4 and 2 ≤ k ≤ n. Its proof uses the same Connected lemmas
+      as CS.maximum, namely CS.unique_of_lower, CS.gap_constant_pos and
+      CS.labelled_gap. The runner-up problem begins after excluding every
+      copy of the balanced complete bipartite graph.
+  - title: Second place and sharp gaps for the triplet Sombor index
+    authors:
+      - name: Volodymyr Osmuk
+        github: volodimier
+        orcid: "0009-0000-4026-2249"
+    type: paper
+    id: https://github.com/volodimier/triplet-sombor-runner-up/tree/0689d3a7146ff948722d3d85725de0af35b86053
+    location: >-
+      Theorem 1 at r=2. See RunnerUp/Bipartite.lean,
+      RunnerUp.triangle_free_runner_up, and PALOMAR-2026-12-21-000062 v1.
+    relationship: background
+    note: >-
+      This earlier result already gives second place and uniqueness for
+      k=3 on all triangle-free graphs of order n ≥ 4. The present proof
+      recovers this case without importing the triplet proof.
   - title: Turán Pál gráf tételéről
     authors: [Paul Erdős]
     id: https://www.renyi.hu/~p_erdos/1971-27.pdf
@@ -77,8 +101,10 @@ sources:
     location: Theorem 3.3
     relationship: background
     note: >-
-      The first Zagreb index gives the same bipartite runner-up at
-      k=n because a connected graph scores its square root.
+      At k=n a connected graph scores the square root of its first
+      Zagreb index. Li and Zhang give the bipartite runner-up, the moved
+      split for even n and a deletion for odd n. Disconnected graphs score
+      zero, and an edge bound excludes nonbipartite triangle-free graphs.
   - title: On higher-order Sombor index
     authors: [Meiling You, Hanyuan Deng]
     id: https://doi.org/10.22049/cco.2023.28658.1654
@@ -104,9 +130,18 @@ related_formalizations:
 
 status:
   scope: >-
-    Seven completed statements. The independent specification contains
-    seven expected holes, excluded from the count. The solution and its
-    dependencies do not import the specification.
+    Theorem 1 in paper/main.pdf combines the earlier first-place result
+    with a unified second-place classification for all triangle-free
+    graphs, including disconnected competitors. The contribution is the
+    all-size comparison and uniqueness up to isomorphism, especially
+    for 4 ≤ k < n. It identifies the five-cycle exception at (5,4), the
+    odd-order deletion thresholds 5, 6, 7 and 8, and the smallest odd
+    order with threshold eight. That order is 53. At order 51 the
+    deletion still wins at k=7.
+    The sources above identify the known pair, triple and full-set cases.
+    All seven selected statements are proved. The seven placeholders in
+    the isolated specification are excluded from the count. The solution
+    and its dependencies do not import the specification.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -155,7 +190,10 @@ alignment:
       lean: Six.first_place
       module: Solution
       status: proved
-      note: The balanced complete bipartite graph uniquely wins up to isomorphism.
+      note: >-
+        The r=2 specialization of Connected Sombor Turán's CS.maximum
+        gives the balanced complete bipartite graph as the unique winner
+        up to isomorphism.
     - source: "Classification, feasibility"
       lean: Six.witnesses
       module: Solution
